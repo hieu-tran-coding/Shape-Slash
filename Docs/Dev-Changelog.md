@@ -1,0 +1,51 @@
+# Shape’n’Slash — Dev Changelog
+
+> A concise, phase-by-phase log of **what changed in the codebase and why**, so any developer can trace how the game was built from the ground up.
+
+---
+
+## Baseline Setup — `main` (`a270ff8`)
+**Goal:** Clean Unity 2D URP project skeleton, shared docs, and Git rules.
+- **Removed** default Unity Welcome assets (`Assets/Welcome`), `SampleScene.unity`, duplicate `.slnx` files, and an accidental nested `Shape-Slash/` git folder—kept `Assets/Settings/` so URP 2D and Input System stay intact.
+- **Added** `Assets/_Project/` folder hierarchy with `.gitkeep` placeholders so Git tracks the structure.
+- **Ignored** `.vscode/` in [.gitignore](../.gitignore) to avoid committing local IDE settings.
+- **Docs added:** [Implementation-Plan.md](./Implementation-Plan.md), [Git-Workflow.md](./Git-Workflow.md), [Project-Structure.md](./Project-Structure.md).
+
+---
+
+## Phase 0 & 1 — Training Room MVP (`f7354f1`, `35e0163` → `main` `ae4f62d`)
+**Goal:** Validate the core 1-input drag-and-release slingshot dash + auto-slash feel in a reusable `Tutorial.unity` sandbox ([MVP-Training-Room.md](./MVP-Training-Room.md)).
+
+### Core (`Assets/_Project/Scripts/Core/`)
+| File | What & Why |
+| --- | --- |
+| `SlingshotConfig.cs` | `ScriptableObject` holding tunable drag deadzone, max pull, dash distance (`1.5–5` units), duration, ease curve, and grace i-frames (GDD §12.3). |
+| `WeaponConfig.cs` | `ScriptableObject` holding slash damage, range, cone angle, knockback, hitstop, and VFX duration. |
+| `GeometricSpriteFactory.cs` | Runtime generator/cache for anti-aliased circles, polygons, and grid tile sprites—no external art assets required to prototype. |
+| `CameraFollow2D.cs` | Smooth `SmoothDamp` camera follow centered on the player, plus optional screen shake (off by default per GDD §9.4). |
+| `InfiniteGridBackground.cs` | Tiled `SpriteRenderer` snapped to camera grid increments for an infinite white graph-paper background. |
+| `HitstopHelper.cs` | Brief `Time.timeScale` freeze-frame pulse on melee impact for tactile hit feel. |
+| `TrainingRoomBootstrap.cs` | Auto-spawns Camera, Grid, Player, and 4 polygon dummies (`3–6 HP`) in Play Mode when `Tutorial.unity` has none placed yet. |
+
+### Player (`Assets/_Project/Scripts/Player/`)
+| File | What & Why |
+| --- | --- |
+| `SlingshotController.cs` | Uses Unity Input System (`Pointer.current`) for drag-and-release dashing, live `LineRenderer` aim preview, squash-and-stretch, and dash invulnerability (`IsInvulnerableFromDash`). |
+| `BladeSlashWeapon.cs` | Subscribes to `OnDashStarted`, draws a fading slash arc VFX in the dash direction, and sweeps hits along the dash (`FixedUpdate`). |
+| `PlayerHealth.cs` | Tracks player HP (3 hearts default), respects dash invulnerability, and grants brief post-hit i-frames. |
+
+### Enemies & Editor (`Assets/_Project/Scripts/Enemies/`, `Editor/`)
+| File | What & Why |
+| --- | --- |
+| `IDamageable.cs` | Minimal `TakeDamage` / `IsAlive` contract decoupling weapons from specific enemy types. |
+| `EnemyDummy.cs` | Punching-bag target dummy with centered HP number, hit-flash, knockback + anchor return, and auto-respawn on `0 HP`. |
+| `TrainingRoomSceneSetup.cs` | Editor menu `Tools > Shape'n'Slash > Populate Training Room Scene` to bake runtime objects into the scene for Inspector tweaking. |
+
+### Scene
+- **`Assets/_Project/Scenes/Tutorial.unity`** — Copied from `URP2DSceneTemplate.unity` to serve as both the MVP sandbox and future game tutorial.
+
+### Key Fixes & Decisions During Phase 1
+- **Unity 6 obsolete API:** Replaced `Object.GetInstanceID()` with `HashSet<IDamageable>` in `BladeSlashWeapon.cs` to track hit targets per dash cleanly.
+- **Slash arc direction bug:** `SlingshotController` rotates `transform` toward the dash direction while `BladeSlashWeapon` also rotated the local-space `LineRenderer` (double rotation). Fixed by switching the slash arc to `useWorldSpace = true` anchored to `transform.position`, and added continuous hit sweeping during `IsDashing`.
+- **White background & contrast:** Switched camera + grid to white with light-gray lines, and darkened aim/slash/hit-flash colors so everything reads clearly on white.
+- **Invisible dummy HP numbers:** `Assets/TextMesh Pro` essential resources weren't imported, so `TextMeshPro` had no default font. Switched `EnemyDummy` to Unity's built-in `TextMesh` (`LegacyRuntime.ttf`, `sortingOrder = 5`) so HP numbers always render out-of-the-box.
