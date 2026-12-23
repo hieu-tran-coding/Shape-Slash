@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using ShapeNSlash.Core;
 
@@ -38,9 +39,11 @@ namespace ShapeNSlash.Player
         private float _dashElapsed;
         private float _dashGraceUntil;
 
+        public SlingshotConfig RuntimeConfig => config;
+
         public void SetConfig(SlingshotConfig newConfig)
         {
-            config = newConfig;
+            config = newConfig != null ? Instantiate(newConfig) : ScriptableObject.CreateInstance<SlingshotConfig>();
         }
 
         private void Awake()
@@ -50,8 +53,7 @@ namespace ShapeNSlash.Player
             _rb.freezeRotation = true;
             _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
-            if (config == null)
-                config = ScriptableObject.CreateInstance<SlingshotConfig>();
+            config = config != null ? Instantiate(config) : ScriptableObject.CreateInstance<SlingshotConfig>();
 
             if (visualRoot == null)
                 visualRoot = transform;
@@ -92,6 +94,13 @@ namespace ShapeNSlash.Player
 
         private void HandlePointerInput()
         {
+            if (Time.timeScale <= 0f)
+            {
+                _isDragging = false;
+                HideAimLine();
+                return;
+            }
+
             Pointer pointer = Pointer.current;
             if (pointer == null) return;
 
@@ -99,6 +108,9 @@ namespace ShapeNSlash.Player
 
             if (pointer.press.wasPressedThisFrame)
             {
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                    return;
+
                 _isDragging = true;
                 _dragStartScreen = screenPos;
                 _plannedDashDistance = 0f;

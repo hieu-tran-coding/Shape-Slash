@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using ShapeNSlash.Core;
+using ShapeNSlash.Progression;
 
 namespace ShapeNSlash.Enemies
 {
@@ -14,6 +15,7 @@ namespace ShapeNSlash.Enemies
         [SerializeField] private int maxHp = 5;
         [SerializeField] [Range(0, 8)] private int shapeSides = 4;
         [SerializeField] private float respawnDelay = 1.1f;
+        [SerializeField] [Min(0)] private int expDropValue = 40;
 
         [Header("Feedback & Physics")]
         [SerializeField] private Color baseColor = new Color(0.9f, 0.25f, 0.25f, 1f);
@@ -89,6 +91,9 @@ namespace ShapeNSlash.Enemies
             {
                 IsAlive = false;
                 _col.enabled = false;
+                if (expDropValue > 0)
+                    ExpGem.Spawn(transform.position, expDropValue);
+
                 if (_respawnRoutine != null)
                     StopCoroutine(_respawnRoutine);
                 _respawnRoutine = StartCoroutine(RespawnRoutine());

@@ -49,3 +49,28 @@
 - **Slash arc direction bug:** `SlingshotController` rotates `transform` toward the dash direction while `BladeSlashWeapon` also rotated the local-space `LineRenderer` (double rotation). Fixed by switching the slash arc to `useWorldSpace = true` anchored to `transform.position`, and added continuous hit sweeping during `IsDashing`.
 - **White background & contrast:** Switched camera + grid to white with light-gray lines, and darkened aim/slash/hit-flash colors so everything reads clearly on white.
 - **Invisible dummy HP numbers:** `Assets/TextMesh Pro` essential resources weren't imported, so `TextMeshPro` had no default font. Switched `EnemyDummy` to Unity's built-in `TextMesh` (`LegacyRuntime.ttf`, `sortingOrder = 5`) so HP numbers always render out-of-the-box.
+
+---
+
+## Phase 2 — Core Roguelike Loop (`feat/phase2-progression`)
+**Goal:** Add EXP drops, scaling leveling, pause-on-level-up with 3 random upgrade cards (including trade-offs), and the core in-run HUD.
+
+### Progression (`Assets/_Project/Scripts/Progression/`)
+| File | What & Why |
+| --- | --- |
+| `ExpGem.cs` | Green diamond pickup dropped on enemy defeat; smoothly magnetizes toward player within `PickupRadius` and grants EXP on collect. |
+| `ExpManager.cs` | Tracks `CurrentLevel`, `CurrentExp`, and `+10%` scaling `ExpToNextLevel` (baseline `100`). Fires `OnExpChanged` and `OnLevelUp`. |
+| `UpgradeDefinition.cs` | `ScriptableObject` defining `Common` pure buffs and `Rare` trade-off upgrades via a list of `StatModifier` entries. |
+| `UpgradeManager.cs` | Pauses simulation (`Time.timeScale = 0f`) on level-up, rolls 3 unique cards, supports rerolls (`2` starting), queues multi-levels, and applies modifiers to cloned runtime configs. Includes a 9-card default runtime pool. |
+
+### UI (`Assets/_Project/Scripts/UI/`)
+| File | What & Why |
+| --- | --- |
+| `HudController.cs` | Builds a UGUI overlay (`LegacyRuntime.ttf`, `InputSystemUIInputModule`) with top-left red hearts + green EXP bar (`LV X cur/next EXP`) and top-right survival timer (`MM:SS`). |
+| `LevelUpUI.cs` | White-theme pause overlay showing 3 clickable upgrade cards (blue border for `Common`, orange border for `Rare Trade-Off`) and a `REROLL` button. |
+
+### Modified Existing Scripts
+- **`SlingshotController.cs` / `BladeSlashWeapon.cs`:** Exposed `RuntimeConfig` and cloned `ScriptableObject` configs in `Awake()` so upgrades never mutate assets on disk. Added input guards so clicking level-up cards never triggers a slingshot dash.
+- **`PlayerHealth.cs`:** Added `AddMaxHp(delta, healAdded)` (clamped to `>= 1`) for `MaxHp` buff and trade-off upgrades.
+- **`EnemyDummy.cs`:** Added `expDropValue` (`40` default) to spawn green `ExpGem` pickups on defeat.
+- **`TrainingRoomBootstrap.cs`:** Attached `ExpManager` + `UpgradeManager` to `PF_Player` and spawned/bound `HUD_Canvas` + `LevelUp_Canvas`.
