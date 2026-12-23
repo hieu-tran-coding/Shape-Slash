@@ -44,26 +44,25 @@ Assets/
 
 ### Phase 0 — Foundation & Baseline Setup
 *Goal: Establish a clean project skeleton and version control baseline.*
-- [ ] Create initial git commit with the cleaned workspace.
-- [ ] Set up `Assets/_Project/` folder hierarchy and assembly definitions (optional, for fast compile times).
+- [x] Create initial git commit with the cleaned workspace.
+- [x] Set up `Assets/_Project/` folder hierarchy and naming conventions ([Project-Structure.md](./Project-Structure.md)).
 - [ ] Configure `InputSystem_Actions.inputactions` for mouse drag-and-drop (press, drag vector, release) and `Esc` pause.
-- [ ] Create `Gameplay.unity` with a 2D orthographic camera smoothly tracking the player at screen center (GDD §8.4, §9.4).
-- [ ] Add an infinite/tiling 2D geometric grid background to give clear motion feedback in all 4 directions (GDD §4.2, §6.1).
+- [x] Create `Tutorial.unity` (our first Training Room MVP, also reused as the final game's tutorial scene) with a 2D orthographic camera smoothly tracking the player at screen center (GDD §8.4, §9.4).
+- [x] Add an infinite/tiling 2D geometric grid background to give clear motion feedback in all 4 directions (GDD §4.2, §6.1).
 
 ---
 
-### Phase 1 — Core Mechanic Prototype (Slingshot + Combat)
-*Goal: Validate the USP—mouse drag-and-drop movement combined with attacking (GDD §1.8, §2.3, §4.2).*
-- [ ] **Slingshot Movement (`MEC-01`):**
-  - Click-and-drag calculates pull direction & magnitude; release dashes the player forward (baseline: ~5 units dash distance).
-  - Visual aim/trajectory indicator while dragging; smooth dash physics & collision handling.
-- [ ] **Basic Weapon & Attack:**
-  - Trigger weapon attack tied to the dash/release action (e.g., slash arc with ~5 unit swing range).
-  - Apply damage to enemies hit and display hit feedback (flash/knockback).
-- [ ] **Test Enemy & Health (`MEC-05`, `MEC-06`):**
-  - Implement base `Enemy` with center HP number display (GDD §9.1).
-  - Implement player HP (hearts), invulnerability frames on hit, and basic death/reset trigger.
-- [ ] **Prototype Playtest Gate:** Verify that a player can intuitively aim, dash, dodge, and slash enemies using only the mouse.
+### Phase 1 — Core Mechanic Prototype (Training Room MVP)
+*Goal: Build a reusable Training Room / Shooting Range (`Tutorial.unity`) to validate and polish the USP—mouse drag-and-drop movement combined with attacking (GDD §1.8, §2.3, §4.2, §5.2).*
+- [x] **Slingshot Movement (`MEC-01`):**
+  - Click-and-drag with deadzone & max pull clamp; release dashes the player forward (baseline: ~5 units dash distance) with smooth deceleration.
+  - Visual aim/trajectory indicator while dragging; dash invulnerability while actively dashing.
+- [x] **Basic Weapon & Combat Feel:**
+  - Auto-slash arc triggered with the dash (~5 unit swing range baseline) with crisp slash trail feedback.
+  - Punchy hit feedback: enemy hit-flash, knockback/squash-stretch, and optional light hitstop.
+- [x] **Punching-Bag Target Dummy (`MEC-05`):**
+  - Stationary/respawning geometric dummy with center HP number display (GDD §9.1) that reacts to hits and resets when defeated.
+- [x] **Prototype Playtest Gate:** Verify that a player can intuitively aim, dash, and slash the dummy using only the mouse, and that movement/combat feel responsive and fun.
 
 ---
 
