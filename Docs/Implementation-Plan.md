@@ -62,7 +62,7 @@ Assets/
   - Punchy hit feedback: enemy hit-flash, knockback/squash-stretch, and optional light hitstop.
 - [x] **Punching-Bag Target Dummy (`MEC-05`):**
   - Stationary/respawning geometric dummy with center HP number display (GDD §9.1) that reacts to hits and resets when defeated.
-- [ ] **Prototype Playtest Gate:** Verify that a player can intuitively aim, dash, and slash the dummy using only the mouse, and that movement/combat feel responsive and fun.
+- [x] **Prototype Playtest Gate:** Verify that a player can intuitively aim, dash, and slash the dummy using only the mouse, and that movement/combat feel responsive and fun.
 
 ---
 

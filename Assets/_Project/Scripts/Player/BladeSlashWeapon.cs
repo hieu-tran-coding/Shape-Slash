@@ -18,7 +18,7 @@ namespace ShapeNSlash.Player
 
         [Header("Slash VFX")]
         [SerializeField] private LineRenderer slashArcRenderer;
-        [SerializeField] private Color slashColor = new Color(1f, 0.95f, 0.55f, 0.95f);
+        [SerializeField] private Color slashColor = new Color(0.08f, 0.45f, 0.9f, 0.92f);
 
         private SlingshotController _slingshot;
         private CameraFollow2D _cameraFollow;

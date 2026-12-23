@@ -11,8 +11,8 @@ namespace ShapeNSlash.Core
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private float cellSize = 2f;
         [SerializeField] private Vector2 coverageSize = new Vector2(120f, 120f);
-        [SerializeField] private Color backgroundColor = new Color(0.08f, 0.09f, 0.12f, 1f);
-        [SerializeField] private Color lineColor = new Color(0.16f, 0.19f, 0.26f, 1f);
+        [SerializeField] private Color backgroundColor = Color.white;
+        [SerializeField] private Color lineColor = new Color(0.86f, 0.89f, 0.93f, 1f);
 
         private SpriteRenderer _renderer;
 

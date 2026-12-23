@@ -17,8 +17,8 @@ namespace ShapeNSlash.Player
         [Header("Visuals")]
         [SerializeField] private Transform visualRoot;
         [SerializeField] private LineRenderer aimLine;
-        [SerializeField] private Color aimStartColor = new Color(0.25f, 0.9f, 1f, 0.9f);
-        [SerializeField] private Color aimMaxColor = new Color(1f, 0.85f, 0.25f, 0.95f);
+        [SerializeField] private Color aimStartColor = new Color(0.08f, 0.55f, 0.92f, 0.85f);
+        [SerializeField] private Color aimMaxColor = new Color(0.95f, 0.45f, 0.05f, 0.95f);
 
         public event Action<Vector2, float> OnDashStarted;
         public event Action OnDashCompleted;

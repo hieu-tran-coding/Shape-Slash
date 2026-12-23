@@ -36,7 +36,7 @@ namespace ShapeNSlash.Core
 
             cam.orthographic = true;
             cam.orthographicSize = 7f;
-            cam.backgroundColor = new Color(0.08f, 0.09f, 0.12f, 1f);
+            cam.backgroundColor = Color.white;
             cam.transform.position = new Vector3(0f, 0f, -10f);
 
             CameraFollow2D camFollow = cam.GetComponent<CameraFollow2D>();
@@ -55,10 +55,10 @@ namespace ShapeNSlash.Core
 
             if (Object.FindAnyObjectByType<EnemyDummy>() == null)
             {
-                SpawnDummy("PF_Dummy_Triangle", new Vector2(4.5f, 2.5f), 3, 3, new Color(1f, 0.6f, 0.2f, 1f));
-                SpawnDummy("PF_Dummy_Square", new Vector2(-4.5f, 2.5f), 4, 4, new Color(0.95f, 0.35f, 0.35f, 1f));
-                SpawnDummy("PF_Dummy_Pentagon", new Vector2(0f, 5.5f), 5, 5, new Color(0.85f, 0.3f, 0.75f, 1f));
-                SpawnDummy("PF_Dummy_Hexagon", new Vector2(0f, -4.5f), 6, 6, new Color(0.65f, 0.35f, 0.95f, 1f));
+                SpawnDummy("PF_Dummy_Triangle", new Vector2(4.5f, 2.5f), 3, 3, new Color(0.95f, 0.5f, 0.12f, 1f));
+                SpawnDummy("PF_Dummy_Square", new Vector2(-4.5f, 2.5f), 4, 4, new Color(0.9f, 0.25f, 0.25f, 1f));
+                SpawnDummy("PF_Dummy_Pentagon", new Vector2(0f, 5.5f), 5, 5, new Color(0.82f, 0.22f, 0.65f, 1f));
+                SpawnDummy("PF_Dummy_Hexagon", new Vector2(0f, -4.5f), 6, 6, new Color(0.52f, 0.25f, 0.88f, 1f));
             }
         }
 
@@ -71,7 +71,7 @@ namespace ShapeNSlash.Core
             visual.transform.SetParent(player.transform, false);
             SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
             sr.sprite = GeometricSpriteFactory.GetCircle(128);
-            sr.color = new Color(0.2f, 0.85f, 1f, 1f);
+            sr.color = new Color(0.08f, 0.58f, 0.95f, 1f);
             sr.sortingOrder = 4;
 
             CircleCollider2D col = player.AddComponent<CircleCollider2D>();
