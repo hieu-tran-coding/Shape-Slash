@@ -15,7 +15,7 @@ All plans, conventions, and progress live in `Docs/`:
 - **Engine specifics:** Unity `6000.6.7f1`, `com.unity.inputsystem` (`Pointer.current`), URP 2D, `com.unity.ugui`.
   - Use `Rigidbody2D.linearVelocity` / `linearDamping` (not obsolete `velocity` / `drag`).
   - Never use `Object.GetInstanceID()` (obsolete in Unity 6); track hit entities with `HashSet<IDamageable>`.
-- **No TMP Essentials imported:** Do **not** assume `TextMeshPro` has a default font asset in this repo—use Unity's built-in `TextMesh` (`LegacyRuntime.ttf`) for world-space labels unless TMP Essentials are imported.
+- **Text rendering (TMP imported):** `Assets/TextMesh Pro` Essential Resources are imported—use **TextMeshPro (`TextMeshProUGUI` / `TextMeshPro`)** for crisp SDF text instead of legacy `UI.Text` / `TextMesh`.
 - **Visual theme:** Clean **white** background with subtle light-gray grid lines; ensure all sprites, VFX, aim lines, and hit flashes have strong contrast against white.
 - **Architecture:**
   - Keep tunable gameplay stats in `ScriptableObject` configs under `Assets/_Project/Data/` (or `Core/` config classes).

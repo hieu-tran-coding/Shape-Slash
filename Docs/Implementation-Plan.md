@@ -68,13 +68,13 @@ Assets/
 
 ### Phase 2 — Core Roguelike Loop (EXP, Level-Up & Upgrades)
 *Goal: Complete the moment-to-moment survival loop (GDD §3.2, §4.3, §4.4, §4.7, §4.8).*
-- [ ] **EXP & Leveling (`MEC-03`, `MEC-07`):**
+- [x] **EXP & Leveling (`MEC-03`, `MEC-07`):**
   - Enemies drop green EXP pickups on death.
   - Player collects EXP; threshold scales per level (baseline: 100 units, +10% per level).
-- [ ] **Upgrade Selection (`MEC-02`, `MEC-08`):**
+- [x] **Upgrade Selection (`MEC-02`, `MEC-08`):**
   - Reaching full EXP pauses the game and opens the Upgrade Selection UI (player must pick an upgrade to resume).
   - Implement a modular `UpgradeDefinition` system supporting stat boosts, weapon modifiers, healing (GDD §4.6), and trade-off upgrades (stronger buffs with stat downsides).
-- [ ] **Core HUD (GDD §9.1):**
+- [x] **Core HUD (GDD §9.1):**
   - Top-left: Hearts (HP) + EXP bar underneath.
   - Top-right: Run survival timer.
 

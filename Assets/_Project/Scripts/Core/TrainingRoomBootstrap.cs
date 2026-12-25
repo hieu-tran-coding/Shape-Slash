@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using ShapeNSlash.Player;
 using ShapeNSlash.Enemies;
+using ShapeNSlash.Progression;
+using ShapeNSlash.UI;
 
 namespace ShapeNSlash.Core
 {
@@ -53,6 +55,24 @@ namespace ShapeNSlash.Core
             GameObject playerObj = CreatePlayer();
             camFollow.SetTarget(playerObj.transform);
 
+            PlayerHealth health = playerObj.GetComponent<PlayerHealth>();
+            ExpManager expManager = playerObj.GetComponent<ExpManager>();
+            UpgradeManager upgradeManager = playerObj.GetComponent<UpgradeManager>();
+
+            if (Object.FindAnyObjectByType<HudController>() == null)
+            {
+                GameObject hudObj = new GameObject("HUD_Canvas");
+                HudController hud = hudObj.AddComponent<HudController>();
+                hud.Bind(health, expManager);
+            }
+
+            if (Object.FindAnyObjectByType<LevelUpUI>() == null)
+            {
+                GameObject lvlObj = new GameObject("LevelUp_Canvas");
+                LevelUpUI lvlUi = lvlObj.AddComponent<LevelUpUI>();
+                lvlUi.Bind(upgradeManager);
+            }
+
             if (Object.FindAnyObjectByType<EnemyDummy>() == null)
             {
                 SpawnDummy("PF_Dummy_Triangle", new Vector2(4.5f, 2.5f), 3, 3, new Color(0.95f, 0.5f, 0.12f, 1f));
@@ -70,7 +90,7 @@ namespace ShapeNSlash.Core
             GameObject visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
-            sr.sprite = GeometricSpriteFactory.GetCircle(128);
+            sr.sprite = GeometricSpriteFactory.GetCircle(512);
             sr.color = new Color(0.08f, 0.58f, 0.95f, 1f);
             sr.sortingOrder = 4;
 
@@ -81,6 +101,8 @@ namespace ShapeNSlash.Core
             player.AddComponent<SlingshotController>();
             player.AddComponent<BladeSlashWeapon>();
             player.AddComponent<PlayerHealth>();
+            player.AddComponent<ExpManager>();
+            player.AddComponent<UpgradeManager>();
 
             return player;
         }

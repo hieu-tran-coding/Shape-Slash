@@ -48,5 +48,16 @@ namespace ShapeNSlash.Player
             CurrentHp = Mathf.Min(maxHp, CurrentHp + amount);
             OnHealthChanged?.Invoke(CurrentHp, maxHp);
         }
+
+        public void AddMaxHp(int delta, bool healAdded)
+        {
+            maxHp = Mathf.Max(1, maxHp + delta);
+            if (delta > 0 && healAdded)
+                CurrentHp = Mathf.Min(maxHp, CurrentHp + delta);
+            else
+                CurrentHp = Mathf.Clamp(CurrentHp, 1, maxHp);
+
+            OnHealthChanged?.Invoke(CurrentHp, maxHp);
+        }
     }
 }

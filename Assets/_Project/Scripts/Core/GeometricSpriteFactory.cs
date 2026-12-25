@@ -10,7 +10,7 @@ namespace ShapeNSlash.Core
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
-        public static Sprite GetCircle(int resolution = 128)
+        public static Sprite GetCircle(int resolution = 512)
         {
             string key = $"circle_{resolution}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null)
@@ -36,7 +36,7 @@ namespace ShapeNSlash.Core
             return sprite;
         }
 
-        public static Sprite GetPolygon(int sides, int resolution = 128, float rotationDegrees = 0f)
+        public static Sprite GetPolygon(int sides, int resolution = 512, float rotationDegrees = 0f)
         {
             sides = Mathf.Max(3, sides);
             string key = $"poly_{sides}_{resolution}_{rotationDegrees:F1}";
@@ -74,7 +74,7 @@ namespace ShapeNSlash.Core
             return sprite;
         }
 
-        public static Sprite GetGridTile(int size = 128, int lineThickness = 2, Color? bgColor = null, Color? lineColor = null)
+        public static Sprite GetGridTile(int size = 256, int lineThickness = 3, Color? bgColor = null, Color? lineColor = null)
         {
             Color bg = bgColor ?? new Color(0.08f, 0.09f, 0.12f, 1f);
             Color line = lineColor ?? new Color(0.16f, 0.18f, 0.24f, 1f);
@@ -83,10 +83,11 @@ namespace ShapeNSlash.Core
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null)
                 return cached;
 
-            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true)
             {
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Repeat
+                filterMode = FilterMode.Trilinear,
+                wrapMode = TextureWrapMode.Repeat,
+                anisoLevel = 4
             };
 
             for (int y = 0; y < size; y++)
@@ -107,10 +108,11 @@ namespace ShapeNSlash.Core
 
         private static Texture2D CreateTexture(int width, int height)
         {
-            return new Texture2D(width, height, TextureFormat.RGBA32, false)
+            return new Texture2D(width, height, TextureFormat.RGBA32, true)
             {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                filterMode = FilterMode.Trilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 4
             };
         }
 

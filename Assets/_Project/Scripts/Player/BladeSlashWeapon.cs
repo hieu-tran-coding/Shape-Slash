@@ -25,16 +25,17 @@ namespace ShapeNSlash.Player
         private Coroutine _vfxRoutine;
         private readonly HashSet<IDamageable> _hitTargetsThisSwing = new HashSet<IDamageable>();
 
+        public WeaponConfig RuntimeConfig => config;
+
         public void SetConfig(WeaponConfig newConfig)
         {
-            config = newConfig;
+            config = newConfig != null ? Instantiate(newConfig) : ScriptableObject.CreateInstance<WeaponConfig>();
         }
 
         private void Awake()
         {
             _slingshot = GetComponent<SlingshotController>();
-            if (config == null)
-                config = ScriptableObject.CreateInstance<WeaponConfig>();
+            config = config != null ? Instantiate(config) : ScriptableObject.CreateInstance<WeaponConfig>();
 
             if (Camera.main != null)
                 _cameraFollow = Camera.main.GetComponent<CameraFollow2D>();
