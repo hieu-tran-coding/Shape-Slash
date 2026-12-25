@@ -27,7 +27,7 @@ namespace ShapeNSlash.Core
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
 
-            _renderer.sprite = GeometricSpriteFactory.GetGridTile(128, 3, backgroundColor, lineColor);
+            _renderer.sprite = GeometricSpriteFactory.GetGridTile(256, 3, backgroundColor, lineColor);
             _renderer.drawMode = SpriteDrawMode.Tiled;
             _renderer.size = coverageSize;
             _renderer.sortingOrder = -100;

@@ -74,3 +74,10 @@
 - **`PlayerHealth.cs`:** Added `AddMaxHp(delta, healAdded)` (clamped to `>= 1`) for `MaxHp` buff and trade-off upgrades.
 - **`EnemyDummy.cs`:** Added `expDropValue` (`40` default) to spawn green `ExpGem` pickups on defeat.
 - **`TrainingRoomBootstrap.cs`:** Attached `ExpManager` + `UpgradeManager` to `PF_Player` and spawned/bound `HUD_Canvas` + `LevelUp_Canvas`.
+
+### Rendering Crispness Fix
+- **`UniversalRP.asset`:** Enabled **4x MSAA** (`m_MSAA: 4`) to smooth `LineRenderer` aim lines and slash arcs.
+- **`GeometricSpriteFactory.cs` / `InfiniteGridBackground.cs` / `ExpGem.cs` / `TrainingRoomBootstrap.cs` / `EnemyDummy.cs`:** Bumped procedural shapes to `512×512` (EXP gems `256×256`), switched grid tile to `256×256`, and enabled mipmaps + `Trilinear` filtering (`anisoLevel = 4`) to remove grid shimmering and pixelated edges.
+- **`SlingshotController.cs`:** Set `Rigidbody2D.linearDamping = 14f` and cleared `linearVelocity` when idle so enemy collisions never cause the player to drift endlessly.
+- **`LevelUpUI.cs`:** Enabled `childControlWidth`/`childControlHeight` on `CardsContainer` (cards were stuck at default `100×100` instead of `320×350`), added a `VerticalLayoutGroup` + divider + auto-sizing inside each card so text never overlaps or clips.
+- **TMP SDF text upgrade:** Imported `Assets/TextMesh Pro` Essential Resources and switched `EnemyDummy.cs` (`TextMeshPro`), `HudController.cs` (`TextMeshProUGUI`), and `LevelUpUI.cs` (`TextMeshProUGUI`) to crisp vector/SDF rendering. Updated `AGENTS.md`.

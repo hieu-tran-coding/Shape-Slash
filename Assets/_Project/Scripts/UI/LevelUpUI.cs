@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using ShapeNSlash.Progression;
@@ -13,11 +14,10 @@ namespace ShapeNSlash.UI
     {
         [SerializeField] private UpgradeManager upgradeManager;
 
-        private Font _uiFont;
         private GameObject _overlayPanel;
         private RectTransform _cardsContainer;
         private Button _rerollButton;
-        private Text _rerollText;
+        private TextMeshProUGUI _rerollText;
         private readonly List<GameObject> _activeCards = new List<GameObject>();
 
         private static readonly Color OverlayColor = new Color(0.95f, 0.96f, 0.98f, 0.88f);
@@ -36,7 +36,6 @@ namespace ShapeNSlash.UI
 
         private void Awake()
         {
-            _uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             HudController.EnsureEventSystem();
             EnsureOverlay();
             _overlayPanel.SetActive(false);
@@ -111,9 +110,14 @@ namespace ShapeNSlash.UI
             GameObject cardObj = new GameObject($"Card_{def.id}");
             cardObj.transform.SetParent(_cardsContainer, false);
 
+            RectTransform cardRect = cardObj.AddComponent<RectTransform>();
+            cardRect.sizeDelta = new Vector2(320f, 350f);
+
             LayoutElement layout = cardObj.AddComponent<LayoutElement>();
-            layout.preferredWidth = 310f;
-            layout.preferredHeight = 320f;
+            layout.minWidth = 320f;
+            layout.preferredWidth = 320f;
+            layout.minHeight = 350f;
+            layout.preferredHeight = 350f;
 
             Image borderImg = cardObj.AddComponent<Image>();
             borderImg.color = accent;
@@ -122,7 +126,7 @@ namespace ShapeNSlash.UI
             btn.targetGraphic = borderImg;
             btn.onClick.AddListener(onClick);
 
-            // Inner white panel
+            // Inner white panel with VerticalLayoutGroup so text never overlaps
             GameObject inner = new GameObject("Inner");
             inner.transform.SetParent(cardObj.transform, false);
             RectTransform innerRect = inner.AddComponent<RectTransform>();
@@ -134,41 +138,59 @@ namespace ShapeNSlash.UI
             innerImg.color = CardBg;
             innerImg.raycastTarget = false;
 
+            VerticalLayoutGroup vlg = inner.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(22, 22, 26, 22);
+            vlg.spacing = 12f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
             // Rarity badge
-            Text badge = CreateText(inner.transform, "Rarity", def.isTradeOff ? "RARE  •  TRADE-OFF" : def.rarity.ToString().ToUpper(), 16, FontStyle.Bold, accent, TextAnchor.MiddleCenter);
-            RectTransform badgeRect = badge.rectTransform;
-            badgeRect.anchorMin = new Vector2(0f, 1f);
-            badgeRect.anchorMax = new Vector2(1f, 1f);
-            badgeRect.pivot = new Vector2(0.5f, 1f);
-            badgeRect.anchoredPosition = new Vector2(0f, -22f);
-            badgeRect.sizeDelta = new Vector2(-24f, 28f);
+            CreateText(
+                inner.transform,
+                "Rarity",
+                def.isTradeOff ? "RARE  •  TRADE-OFF" : def.rarity.ToString().ToUpper(),
+                17f, FontStyles.Bold, accent, TextAlignmentOptions.Center,
+                wrap: false, minHeight: 28f, autoSize: true, minFit: 12f, maxFit: 17f);
 
             // Title
-            Text title = CreateText(inner.transform, "Title", def.title, 28, FontStyle.Bold, TextDark, TextAnchor.MiddleCenter);
-            RectTransform titleRect = title.rectTransform;
-            titleRect.anchorMin = new Vector2(0f, 1f);
-            titleRect.anchorMax = new Vector2(1f, 1f);
-            titleRect.pivot = new Vector2(0.5f, 1f);
-            titleRect.anchoredPosition = new Vector2(0f, -66f);
-            titleRect.sizeDelta = new Vector2(-28f, 44f);
+            CreateText(
+                inner.transform,
+                "Title",
+                def.title,
+                30f, FontStyles.Bold, TextDark, TextAlignmentOptions.Center,
+                wrap: true, minHeight: 54f, autoSize: true, minFit: 18f, maxFit: 30f);
 
-            // Description
-            Text desc = CreateText(inner.transform, "Description", def.description, 21, FontStyle.Normal, TextMuted, TextAnchor.MiddleCenter);
-            desc.lineSpacing = 1.25f;
-            RectTransform descRect = desc.rectTransform;
-            descRect.anchorMin = new Vector2(0f, 0.2f);
-            descRect.anchorMax = new Vector2(1f, 0.65f);
-            descRect.offsetMin = new Vector2(20f, 0f);
-            descRect.offsetMax = new Vector2(-20f, 0f);
+            // Thin divider line
+            GameObject dividerObj = new GameObject("Divider");
+            dividerObj.transform.SetParent(inner.transform, false);
+            Image dividerImg = dividerObj.AddComponent<Image>();
+            dividerImg.color = new Color(accent.r, accent.g, accent.b, 0.25f);
+            dividerImg.raycastTarget = false;
+            LayoutElement dividerLayout = dividerObj.AddComponent<LayoutElement>();
+            dividerLayout.minHeight = 2f;
+            dividerLayout.preferredHeight = 2f;
+
+            // Description (flexible height fills the middle of the card)
+            TextMeshProUGUI desc = CreateText(
+                inner.transform,
+                "Description",
+                def.description,
+                22f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center,
+                wrap: true, minHeight: 90f, autoSize: true, minFit: 14f, maxFit: 22f);
+            desc.lineSpacing = 12f;
+            LayoutElement descLayout = desc.GetComponent<LayoutElement>();
+            descLayout.flexibleHeight = 1f;
 
             // Footer prompt
-            Text selectHint = CreateText(inner.transform, "SelectHint", "CLICK TO SELECT", 15, FontStyle.Bold, accent, TextAnchor.MiddleCenter);
-            RectTransform hintRect = selectHint.rectTransform;
-            hintRect.anchorMin = new Vector2(0f, 0f);
-            hintRect.anchorMax = new Vector2(1f, 0f);
-            hintRect.pivot = new Vector2(0.5f, 0f);
-            hintRect.anchoredPosition = new Vector2(0f, 18f);
-            hintRect.sizeDelta = new Vector2(-24f, 28f);
+            CreateText(
+                inner.transform,
+                "SelectHint",
+                "CLICK TO SELECT",
+                16f, FontStyles.Bold, accent, TextAlignmentOptions.Center,
+                wrap: false, minHeight: 28f, autoSize: true, minFit: 11f, maxFit: 16f);
 
             return cardObj;
         }
@@ -201,14 +223,14 @@ namespace ShapeNSlash.UI
             overlayImg.color = OverlayColor;
 
             // Header
-            Text header = CreateText(_overlayPanel.transform, "Header", "LEVEL UP!", 48, FontStyle.Bold, TextDark, TextAnchor.MiddleCenter);
+            TextMeshProUGUI header = CreateText(_overlayPanel.transform, "Header", "LEVEL UP!", 48f, FontStyles.Bold, TextDark, TextAlignmentOptions.Center);
             RectTransform headerRect = header.rectTransform;
             headerRect.anchorMin = new Vector2(0.5f, 0.5f);
             headerRect.anchorMax = new Vector2(0.5f, 0.5f);
             headerRect.anchoredPosition = new Vector2(0f, 250f);
             headerRect.sizeDelta = new Vector2(600f, 70f);
 
-            Text sub = CreateText(_overlayPanel.transform, "Subtitle", "Choose an upgrade to continue", 22, FontStyle.Normal, TextMuted, TextAnchor.MiddleCenter);
+            TextMeshProUGUI sub = CreateText(_overlayPanel.transform, "Subtitle", "Choose an upgrade to continue", 22f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
             RectTransform subRect = sub.rectTransform;
             subRect.anchorMin = new Vector2(0.5f, 0.5f);
             subRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -221,14 +243,14 @@ namespace ShapeNSlash.UI
             _cardsContainer = cardsObj.AddComponent<RectTransform>();
             _cardsContainer.anchorMin = new Vector2(0.5f, 0.5f);
             _cardsContainer.anchorMax = new Vector2(0.5f, 0.5f);
-            _cardsContainer.anchoredPosition = new Vector2(0f, 0f);
-            _cardsContainer.sizeDelta = new Vector2(1060f, 340f);
+            _cardsContainer.anchoredPosition = new Vector2(0f, -10f);
+            _cardsContainer.sizeDelta = new Vector2(1080f, 360f);
 
             HorizontalLayoutGroup hlg = cardsObj.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 32f;
+            hlg.spacing = 36f;
             hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = false;
-            hlg.childControlHeight = false;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = false;
 
@@ -238,8 +260,8 @@ namespace ShapeNSlash.UI
             RectTransform rrRect = rerollObj.AddComponent<RectTransform>();
             rrRect.anchorMin = new Vector2(0.5f, 0.5f);
             rrRect.anchorMax = new Vector2(0.5f, 0.5f);
-            rrRect.anchoredPosition = new Vector2(0f, -230f);
-            rrRect.sizeDelta = new Vector2(220f, 54f);
+            rrRect.anchoredPosition = new Vector2(0f, -250f);
+            rrRect.sizeDelta = new Vector2(240f, 58f);
 
             Image rrImg = rerollObj.AddComponent<Image>();
             rrImg.color = TextDark;
@@ -248,7 +270,7 @@ namespace ShapeNSlash.UI
             _rerollButton.targetGraphic = rrImg;
             _rerollButton.onClick.AddListener(() => upgradeManager?.RerollChoices());
 
-            _rerollText = CreateText(rerollObj.transform, "Label", "REROLL (2)", 20, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            _rerollText = CreateText(rerollObj.transform, "Label", "REROLL (2)", 20f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
             RectTransform rrtRect = _rerollText.rectTransform;
             rrtRect.anchorMin = Vector2.zero;
             rrtRect.anchorMax = Vector2.one;
@@ -256,18 +278,44 @@ namespace ShapeNSlash.UI
             rrtRect.offsetMax = Vector2.zero;
         }
 
-        private Text CreateText(Transform parent, string name, string content, int size, FontStyle style, Color color, TextAnchor align)
+        private TextMeshProUGUI CreateText(
+            Transform parent,
+            string name,
+            string content,
+            float size,
+            FontStyles style,
+            Color color,
+            TextAlignmentOptions align,
+            bool wrap = false,
+            float minHeight = 0f,
+            bool autoSize = false,
+            float minFit = 12f,
+            float maxFit = 48f)
         {
             GameObject obj = new GameObject(name);
             obj.transform.SetParent(parent, false);
-            Text txt = obj.AddComponent<Text>();
-            txt.font = _uiFont;
+            TextMeshProUGUI txt = obj.AddComponent<TextMeshProUGUI>();
             txt.text = content;
             txt.fontSize = size;
             txt.fontStyle = style;
             txt.color = color;
             txt.alignment = align;
+            txt.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            txt.overflowMode = TextOverflowModes.Overflow;
+            txt.enableAutoSizing = autoSize;
+            if (autoSize)
+            {
+                txt.fontSizeMin = minFit;
+                txt.fontSizeMax = maxFit;
+            }
             txt.raycastTarget = false;
+
+            if (minHeight > 0f)
+            {
+                LayoutElement le = obj.AddComponent<LayoutElement>();
+                le.minHeight = minHeight;
+                le.preferredHeight = minHeight;
+            }
             return txt;
         }
     }

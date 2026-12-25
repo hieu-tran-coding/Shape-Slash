@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using ShapeNSlash.Core;
 using ShapeNSlash.Progression;
@@ -23,7 +24,7 @@ namespace ShapeNSlash.Enemies
         [SerializeField] private float anchorReturnSpeed = 4f;
 
         [Header("References")]
-        [SerializeField] private TextMesh hpLabel;
+        [SerializeField] private TextMeshPro hpLabel;
 
         public bool IsAlive { get; private set; }
         public int CurrentHp { get; private set; }
@@ -123,8 +124,8 @@ namespace ShapeNSlash.Enemies
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
             _sr.sprite = shapeSides >= 3
-                ? GeometricSpriteFactory.GetPolygon(shapeSides, 128, shapeSides == 4 ? 45f : 90f)
-                : GeometricSpriteFactory.GetCircle(128);
+                ? GeometricSpriteFactory.GetPolygon(shapeSides, 512, shapeSides == 4 ? 45f : 90f)
+                : GeometricSpriteFactory.GetCircle(512);
             _sr.color = baseColor;
             _sr.sortingOrder = 2;
         }
@@ -137,29 +138,15 @@ namespace ShapeNSlash.Enemies
             labelObj.transform.SetParent(transform, false);
             labelObj.transform.localPosition = new Vector3(0f, 0f, -0.1f);
 
-            hpLabel = labelObj.AddComponent<TextMesh>();
-            Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (builtinFont != null)
-            {
-                hpLabel.font = builtinFont;
-            }
-
-            hpLabel.alignment = TextAlignment.Center;
-            hpLabel.anchor = TextAnchor.MiddleCenter;
-            hpLabel.fontSize = 64;
-            hpLabel.fontStyle = FontStyle.Bold;
-            hpLabel.characterSize = 0.08f;
+            hpLabel = labelObj.AddComponent<TextMeshPro>();
+            hpLabel.alignment = TextAlignmentOptions.Center;
+            hpLabel.fontSize = 5.2f;
+            hpLabel.fontStyle = FontStyles.Bold;
             hpLabel.color = Color.white;
+            hpLabel.sortingOrder = 5;
 
-            MeshRenderer meshRenderer = labelObj.GetComponent<MeshRenderer>();
-            if (meshRenderer != null)
-            {
-                if (builtinFont != null && builtinFont.material != null)
-                {
-                    meshRenderer.sharedMaterial = builtinFont.material;
-                }
-                meshRenderer.sortingOrder = 5;
-            }
+            RectTransform rect = hpLabel.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(2f, 2f);
         }
 
         private void UpdateHpLabel()

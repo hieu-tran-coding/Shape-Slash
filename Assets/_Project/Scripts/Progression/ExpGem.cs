@@ -27,7 +27,7 @@ namespace ShapeNSlash.Progression
             gemObj.transform.position = new Vector3(position.x, position.y, 0f);
 
             SpriteRenderer sr = gemObj.AddComponent<SpriteRenderer>();
-            sr.sprite = GeometricSpriteFactory.GetPolygon(4, 64, 0f);
+            sr.sprite = GeometricSpriteFactory.GetPolygon(4, 256, 0f);
             sr.sortingOrder = 3;
 
             ExpGem gem = gemObj.AddComponent<ExpGem>();
@@ -39,7 +39,7 @@ namespace ShapeNSlash.Progression
         {
             SpriteRenderer sr = GetComponent<SpriteRenderer>();
             if (sr.sprite == null)
-                sr.sprite = GeometricSpriteFactory.GetPolygon(4, 64, 0f);
+                sr.sprite = GeometricSpriteFactory.GetPolygon(4, 256, 0f);
             sr.color = gemColor;
             sr.sortingOrder = 3;
 

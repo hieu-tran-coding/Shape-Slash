@@ -90,7 +90,7 @@ namespace ShapeNSlash.Core
             GameObject visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
-            sr.sprite = GeometricSpriteFactory.GetCircle(128);
+            sr.sprite = GeometricSpriteFactory.GetCircle(512);
             sr.color = new Color(0.08f, 0.58f, 0.95f, 1f);
             sr.sortingOrder = 4;
 

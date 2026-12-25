@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -10,7 +11,6 @@ namespace ShapeNSlash.UI
 {
     /// <summary>
     /// Builds and updates the core in-run HUD: top-left Hearts + green EXP bar, top-right survival timer (GDD §9.1).
-    /// Uses built-in LegacyRuntime.ttf so no TextMeshPro Essentials import is required.
     /// </summary>
     public class HudController : MonoBehaviour
     {
@@ -18,12 +18,11 @@ namespace ShapeNSlash.UI
         [SerializeField] private ExpManager expManager;
 
         private Canvas _canvas;
-        private Font _uiFont;
         private RectTransform _heartsContainer;
         private readonly List<Image> _heartImages = new List<Image>();
         private Image _expFillImage;
-        private Text _expLabelText;
-        private Text _timerText;
+        private TextMeshProUGUI _expLabelText;
+        private TextMeshProUGUI _timerText;
         private float _elapsedSeconds;
 
         private static readonly Color HeartFullColor = new Color(0.9f, 0.22f, 0.22f, 1f);
@@ -45,7 +44,6 @@ namespace ShapeNSlash.UI
 
         private void Awake()
         {
-            _uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             EnsureEventSystem();
             EnsureCanvasAndHud();
         }
@@ -232,12 +230,11 @@ namespace ShapeNSlash.UI
             expTextRect.anchoredPosition = new Vector2(0f, -72f);
             expTextRect.sizeDelta = new Vector2(320f, 26f);
 
-            _expLabelText = expTextObj.AddComponent<Text>();
-            _expLabelText.font = _uiFont;
-            _expLabelText.fontSize = 20;
-            _expLabelText.fontStyle = FontStyle.Bold;
+            _expLabelText = expTextObj.AddComponent<TextMeshProUGUI>();
+            _expLabelText.fontSize = 22f;
+            _expLabelText.fontStyle = FontStyles.Bold;
             _expLabelText.color = TextDarkColor;
-            _expLabelText.alignment = TextAnchor.MiddleLeft;
+            _expLabelText.alignment = TextAlignmentOptions.MidlineLeft;
             _expLabelText.text = "LV 1   0 / 100 EXP";
 
             // Top-right timer
@@ -250,12 +247,11 @@ namespace ShapeNSlash.UI
             trRect.anchoredPosition = new Vector2(-32f, -28f);
             trRect.sizeDelta = new Vector2(180f, 50f);
 
-            _timerText = timerObj.AddComponent<Text>();
-            _timerText.font = _uiFont;
-            _timerText.fontSize = 36;
-            _timerText.fontStyle = FontStyle.Bold;
+            _timerText = timerObj.AddComponent<TextMeshProUGUI>();
+            _timerText.fontSize = 38f;
+            _timerText.fontStyle = FontStyles.Bold;
             _timerText.color = TextDarkColor;
-            _timerText.alignment = TextAnchor.MiddleRight;
+            _timerText.alignment = TextAlignmentOptions.MidlineRight;
             _timerText.text = "00:00";
         }
     }

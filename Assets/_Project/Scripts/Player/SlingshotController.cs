@@ -50,6 +50,7 @@ namespace ShapeNSlash.Player
         {
             _rb = GetComponent<Rigidbody2D>();
             _rb.gravityScale = 0f;
+            _rb.linearDamping = 14f;
             _rb.freezeRotation = true;
             _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
@@ -68,7 +69,12 @@ namespace ShapeNSlash.Player
 
         private void FixedUpdate()
         {
-            if (!IsDashing) return;
+            if (!IsDashing)
+            {
+                if (_rb.linearVelocity.sqrMagnitude > 0f)
+                    _rb.linearVelocity = Vector2.zero;
+                return;
+            }
 
             _dashElapsed += Time.fixedDeltaTime;
             float t = Mathf.Clamp01(_dashElapsed / config.dashDuration);
