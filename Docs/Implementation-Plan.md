@@ -82,18 +82,18 @@ Assets/
 
 ### Phase 3 — Full Enemy Roster, Wave Director & Boss Fight
 *Goal: Build a complete 10–15 minute playable run (GDD §3.1, §3.4, §4.5).*
-- [ ] **6 Geometric Enemy Types (Sides = HP):**
+- [x] **6 Geometric Enemy Types (Sides = HP):**
   - `1 HP` **Circle:** Fast, spawns in groups of 4.
   - `2 HP` **Circle:** Medium speed, spawns in pairs.
   - `3 HP` **Triangle:** Ranged attacker (keeps distance and fires projectiles).
   - `4 HP` **Square:** Medium speed bruiser.
   - `5 HP` **Pentagon:** Explodes on death (area hazard/damage).
   - `6 HP` **Hexagon:** Slow, regenerates HP if not damaged continuously.
-- [ ] **Wave & Spawn Director:**
+- [x] **Wave & Spawn Director:**
   - Spawn enemies off-screen from all 4 sides with escalating spawn rate and enemy tier mix over time.
-- [ ] **Final Boss & Run Resolution:**
-  - Spawn the Boss when the run timer reaches the target duration (10–15 min for prototype/first playable).
-  - Implement Victory state (boss defeated → run summary) and Game Over state (0 HP → reset run).
+- [x] **Final Boss & Run Resolution:**
+  - Spawn the Boss when the run timer reaches the target duration (10 min MVP, plus fast debug timer option).
+  - Implement Victory state (boss defeated → run summary) and Game Over state (0 HP → retry/reset run).
 
 ---
 
