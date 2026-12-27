@@ -81,3 +81,25 @@
 - **`SlingshotController.cs`:** Set `Rigidbody2D.linearDamping = 14f` and cleared `linearVelocity` when idle so enemy collisions never cause the player to drift endlessly.
 - **`LevelUpUI.cs`:** Enabled `childControlWidth`/`childControlHeight` on `CardsContainer` (cards were stuck at default `100×100` instead of `320×350`), added a `VerticalLayoutGroup` + divider + auto-sizing inside each card so text never overlaps or clips.
 - **TMP SDF text upgrade:** Imported `Assets/TextMesh Pro` Essential Resources and switched `EnemyDummy.cs` (`TextMeshPro`), `HudController.cs` (`TextMeshProUGUI`), and `LevelUpUI.cs` (`TextMeshProUGUI`) to crisp vector/SDF rendering. Updated `AGENTS.md`.
+
+---
+
+## Phase 3 — Full Enemy Roster, Waves & Boss Fight (`feat/phase3-enemies-boss`)
+**Goal:** Deliver a complete 10-minute playable run in `Gameplay.unity` with all 6 GDD enemy shapes, escalating off-screen waves, a multi-phase Decagon Boss, and Victory/Game Over resolution.
+
+### Enemies & Boss (`Assets/_Project/Scripts/Enemies/`)
+| File | What & Why |
+| --- | --- |
+| `EnemyDefinition.cs` | `ScriptableObject` defining all 6 enemy types (`EnemyBehaviorType`) with `CreateDefaultRoster()` so waves work out-of-the-box. |
+| `EnemyProjectile.cs` | Trigger projectile fired by Triangles and the Boss; respects player dash invulnerability. |
+| `ExplosionHazard.cs` | Telegraphed expanding ring hazard spawned on Pentagon (`5 HP`) death before detonating. |
+| `EnemyController.cs` | Implements `IDamageable` for all 6 shapes (`1–6 HP`), center TMP HP label, ranged AI, Hexagon regen, Pentagon death blast, knockback, and EXP drops. |
+| `PolygonBoss.cs` | Giant 10-sided Decagon Boss (`60 HP`) with 2 phases alternating radial projectile volleys, telegraphed dash charges, and minion summons. |
+| `WaveSpawner.cs` | Escalating off-screen spawner (groups of 4 Circles, pairs of 2 HP Circles, etc.) over a `600s` run (`useFastDebugTimer` = `60s` + `Spawn Boss Now` context menu). |
+
+### Core & UI
+| File | What & Why |
+| --- | --- |
+| `RunEndUI.cs` | Top-center Boss HP bar + white-theme `VICTORY!` / `GAME OVER` overlay showing time survived, level reached, and `RETRY` button. |
+| `GameplayBootstrap.cs` | Auto-bootstraps `Gameplay.unity` (leaving `Tutorial.unity` untouched) with player, white grid, `WaveSpawner`, `HudController`, `LevelUpUI`, and `RunEndUI`. |
+| `Gameplay.unity` | Dedicated full-run scene copied from `Tutorial.unity`. |
