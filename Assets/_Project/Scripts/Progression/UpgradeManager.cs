@@ -29,6 +29,12 @@ namespace ShapeNSlash.Progression
         public bool IsSelectionOpen { get; private set; }
         public int RerollsRemaining { get; private set; }
 
+        public void AddBonusRerolls(int bonus)
+        {
+            if (bonus <= 0) return;
+            RerollsRemaining += bonus;
+        }
+
         private int _pendingLevelUps;
         private readonly List<UpgradeDefinition> _currentChoices = new List<UpgradeDefinition>();
 

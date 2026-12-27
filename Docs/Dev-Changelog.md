@@ -103,3 +103,29 @@
 | `RunEndUI.cs` | Top-center Boss HP bar + white-theme `VICTORY!` / `GAME OVER` overlay showing time survived, level reached, and `RETRY` button. |
 | `GameplayBootstrap.cs` | Auto-bootstraps `Gameplay.unity` (leaving `Tutorial.unity` untouched) with player, white grid, `WaveSpawner`, `HudController`, `LevelUpUI`, and `RunEndUI`. |
 | `Gameplay.unity` | Dedicated full-run scene copied from `Tutorial.unity`. |
+
+---
+
+## Phase 4 — Characters, Menus & Meta-Progression (`feat/phase4-characters-meta`)
+**Goal:** Add the Main Menu, `Esc` Pause Menu, 3 distinct playable shapes, and offline JSON meta-progression saves.
+
+### Data & Progression
+| File | What & Why |
+| --- | --- |
+| `SaveData.cs` / `SaveSystem.cs` | Offline JSON save (`Application.persistentDataPath/shape_n_slash_save.json`) storing upgrade points, best time, boss defeats, unlocked/selected characters, EXP boost level, extra reroll level, and screen shake toggle. |
+| `CharacterDefinition.cs` | `ScriptableObject` with `CreateDefaultRoster()` for **Circle • Blade** (unlocked), **Triangle • Spear** (10 pts, long narrow piercing dash), and **Square • Hammer** (15 pts, 4 HP heavy 360° shockwave). |
+
+### UI & Scenes
+| File | What & Why |
+| --- | --- |
+| `MainMenuUI.cs` / `MainMenuBootstrap.cs` / `MainMenu.unity` | White-grid Main Menu with `PLAY`, `TRAINING ROOM`, `CHARACTERS & UPGRADES` (unlock/select shapes + buy EXP/Reroll upgrades), `SETTINGS` (screen shake, reset save), and `QUIT`. |
+| `PauseMenuUI.cs` | `Esc`-toggled pause menu during `Gameplay`/`Tutorial` (`RESUME`, `RESTART`, `SCREEN SHAKE`, `MAIN MENU`). Safely ignores `Esc` when Level-Up or Run-End overlays are active. |
+
+### Modified Existing Scripts
+- **`GameplayBootstrap.cs` / `TrainingRoomBootstrap.cs`:** Apply selected `CharacterDefinition` (sprite, color, slash color, HP, dash/weapon stats), meta-upgrade bonuses, screen shake setting, and spawn `PauseMenuUI`.
+- **`BladeSlashWeapon.cs` / `PlayerHealth.cs` / `UpgradeManager.cs`:** Added `SetSlashColor`, `SetMaxHp`, and `AddBonusRerolls` helpers.
+- **`RunEndUI.cs`:** Awards Upgrade Points on run end (`+5` base + `1/30s` + `+20` Boss win), saves best time & boss defeats, and adds a `MAIN MENU` button next to `RETRY`.
+- **`ProjectSettings/EditorBuildSettings.asset`:** Added `MainMenu.unity` (index 0), `Gameplay.unity`, and `Tutorial.unity` with valid GUIDs (replaced deleted `SampleScene.unity`).
+- **Scene transition bootstrap fix (`MainMenuBootstrap.cs`, `GameplayBootstrap.cs`, `TrainingRoomBootstrap.cs`):** Switched from one-shot `AfterSceneLoad` to `BeforeSceneLoad` + `SceneManager.sceneLoaded` so navigating between `MainMenu`, `Gameplay`, and `Tutorial` always runs the target scene's bootstrapper.
+- **`DebugMenuUI.cs`:** Added an Editor/Development-only corner debug menu (`F1` / `` ` `` or bottom-right badge) for adding upgrade points, unlocking all shapes, triggering level-ups, buffing damage, healing, spawning the Boss, triggering Game Over, reloading scenes, and resetting saves. Excluded from release builds via `#if UNITY_EDITOR || DEVELOPMENT_BUILD`.
+- **`MainMenuUI.cs`:** Pressing `PLAY` now opens a roundabout/carousel **Character Select** screen (`<` and `>` arrows cycling through Circle, Triangle, Square with side previews, attribute box below displaying HP/DMG/Dash/Range/Arc/Knockback, and `UNLOCK` / `START RUN` button). Separated permanent meta-upgrades into an `UPGRADES` button on the Home screen.

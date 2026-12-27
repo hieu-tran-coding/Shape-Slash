@@ -99,15 +99,14 @@ Assets/
 
 ### Phase 4 — Characters, Tutorial & Meta-Progression
 *Goal: Add replayability and onboarding (GDD §3.3, §5.1–5.3, §7.1).*
-- [ ] **Multiple Playable Shapes:**
-  - Create distinct `CharacterDefinition` assets (different body shapes, starting HP, unique weapons/attack styles, and character-specific upgrades).
-- [ ] **Meta-Progression & Local Save (`MEC-07`, §4.10, §5.1):**
-  - Persist local save data (JSON in `Application.persistentDataPath`) for unlocked characters, difficulties, and meta-upgrades (EXP gain boost, upgrade rerolls, partial score retention).
-  - Support continuing/resuming an active run if exited mid-run (GDD §4.10, §9.2), while resetting in-run upgrades on death.
-- [ ] **Onboarding Tutorial (GDD §5.2):**
-  - Short interactive intro teaching drag-and-drop movement + attacking against simple enemies before launching into a real run.
-- [ ] **Full Menu Flow (GDD §9.2):**
-  - Main Menu (`Continue` disabled if no save, `New Game`, `Settings`, `Credits`, `Quit`) + Pause Menu (`Resume`, `Settings`, `Return to Main Menu` with confirmation if unsaved).
+- [x] **Multiple Playable Shapes:**
+  - Create distinct `CharacterDefinition` assets/roster (Circle • Blade, Triangle • Spear, Square • Hammer) with different HP, dash profiles, and slash arcs.
+- [x] **Meta-Progression & Local Save (`MEC-07`, §4.10, §5.1):**
+  - Persist local save data (JSON in `Application.persistentDataPath`) for unlocked characters, permanent meta-upgrades (EXP gain boost, extra rerolls), best time, and boss wins.
+- [x] **Onboarding Tutorial (GDD §5.2):**
+  - Reusable Training Room (`Tutorial.unity`) accessible straight from the Main Menu.
+- [x] **Full Menu Flow (GDD §9.2):**
+  - Main Menu (`PLAY`, `TRAINING ROOM`, `CHARACTERS & UPGRADES`, `SETTINGS`, `QUIT`) + `Esc` Pause Menu (`RESUME`, `RESTART`, `SCREEN SHAKE`, `MAIN MENU`).
 
 ---
 

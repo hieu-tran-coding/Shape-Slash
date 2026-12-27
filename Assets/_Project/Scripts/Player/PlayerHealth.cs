@@ -49,6 +49,13 @@ namespace ShapeNSlash.Player
             OnHealthChanged?.Invoke(CurrentHp, maxHp);
         }
 
+        public void SetMaxHp(int newMaxHp)
+        {
+            maxHp = Mathf.Max(1, newMaxHp);
+            CurrentHp = maxHp;
+            OnHealthChanged?.Invoke(CurrentHp, maxHp);
+        }
+
         public void AddMaxHp(int delta, bool healAdded)
         {
             maxHp = Mathf.Max(1, maxHp + delta);
