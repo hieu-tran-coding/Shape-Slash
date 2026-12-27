@@ -13,15 +13,20 @@ namespace ShapeNSlash.Core
     /// </summary>
     public static class TrainingRoomBootstrap
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void InitializeIfNeeded()
+        private static bool _subscribed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void RegisterSceneHook()
         {
-            Scene active = SceneManager.GetActiveScene();
-            if (active.name != "Tutorial") return;
+            if (_subscribed) return;
+            _subscribed = true;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
 
-            if (Object.FindAnyObjectByType<SlingshotController>() != null)
-                return;
-
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != "Tutorial") return;
+            if (Object.FindAnyObjectByType<SlingshotController>() != null) return;
             BuildTrainingRoom();
         }
 
@@ -45,6 +50,9 @@ namespace ShapeNSlash.Core
             if (camFollow == null)
                 camFollow = cam.gameObject.AddComponent<CameraFollow2D>();
 
+            SaveData save = SaveSystem.Data;
+            camFollow.EnableScreenShake = save.enableScreenShake;
+
             if (Object.FindAnyObjectByType<InfiniteGridBackground>() == null)
             {
                 GameObject gridObj = new GameObject("InfiniteGridBackground");
@@ -52,12 +60,25 @@ namespace ShapeNSlash.Core
                 grid.SetCamera(cam.transform);
             }
 
-            GameObject playerObj = CreatePlayer();
+            CharacterDefinition character = CharacterDefinition.FindById(save.selectedCharacterId);
+            GameObject playerObj = CreatePlayer(character);
             camFollow.SetTarget(playerObj.transform);
 
             PlayerHealth health = playerObj.GetComponent<PlayerHealth>();
             ExpManager expManager = playerObj.GetComponent<ExpManager>();
             UpgradeManager upgradeManager = playerObj.GetComponent<UpgradeManager>();
+
+            if (save.expBonusLevel > 0)
+                expManager.AddExpGainMultiplier(save.expBonusLevel * 0.10f);
+            if (save.extraRerollLevel > 0)
+                upgradeManager.AddBonusRerolls(save.extraRerollLevel);
+
+            if (Object.FindAnyObjectByType<PauseMenuUI>() == null)
+            {
+                GameObject pauseObj = new GameObject("Pause_Canvas");
+                PauseMenuUI pauseUi = pauseObj.AddComponent<PauseMenuUI>();
+                pauseUi.Bind(upgradeManager, camFollow);
+            }
 
             if (Object.FindAnyObjectByType<HudController>() == null)
             {
@@ -82,7 +103,7 @@ namespace ShapeNSlash.Core
             }
         }
 
-        private static GameObject CreatePlayer()
+        private static GameObject CreatePlayer(CharacterDefinition character)
         {
             GameObject player = new GameObject("PF_Player");
             player.transform.position = Vector3.zero;
@@ -90,20 +111,23 @@ namespace ShapeNSlash.Core
             GameObject visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
-            sr.sprite = GeometricSpriteFactory.GetCircle(512);
-            sr.color = new Color(0.08f, 0.58f, 0.95f, 1f);
+            sr.sprite = character.shapeSides >= 3
+                ? GeometricSpriteFactory.GetPolygon(character.shapeSides, 512, character.shapeSides == 4 ? 45f : 0f)
+                : GeometricSpriteFactory.GetCircle(512);
+            sr.color = character.bodyColor;
             sr.sortingOrder = 4;
 
             CircleCollider2D col = player.AddComponent<CircleCollider2D>();
             col.radius = 0.45f;
 
             player.AddComponent<Rigidbody2D>();
-            player.AddComponent<SlingshotController>();
-            player.AddComponent<BladeSlashWeapon>();
-            player.AddComponent<PlayerHealth>();
+            SlingshotController slingshot = player.AddComponent<SlingshotController>();
+            BladeSlashWeapon weapon = player.AddComponent<BladeSlashWeapon>();
+            PlayerHealth health = player.AddComponent<PlayerHealth>();
             player.AddComponent<ExpManager>();
             player.AddComponent<UpgradeManager>();
 
+            GameplayBootstrap.ApplyCharacterStats(character, slingshot, weapon, health);
             return player;
         }
 

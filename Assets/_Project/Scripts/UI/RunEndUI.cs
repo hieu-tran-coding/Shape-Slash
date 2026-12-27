@@ -117,7 +117,15 @@ namespace ShapeNSlash.UI
             float elapsed = _waveSpawner != null ? _waveSpawner.ElapsedTime : 0f;
             int total = Mathf.FloorToInt(elapsed);
             int level = _expManager != null ? _expManager.CurrentLevel : 1;
-            _endSummaryText.text = $"Time Survived: {total / 60:00}:{total % 60:00}   •   Level Reached: {level}";
+
+            int pointsEarned = 5 + (total / 30) + (victory ? 20 : 0);
+            SaveData save = SaveSystem.Data;
+            save.upgradePoints += pointsEarned;
+            if (elapsed > save.bestTimeSeconds) save.bestTimeSeconds = elapsed;
+            if (victory) save.bossDefeats++;
+            SaveSystem.Save();
+
+            _endSummaryText.text = $"Time: {total / 60:00}:{total % 60:00}   •   Level: {level}   •   +{pointsEarned} Upgrade Pts";
         }
 
         private void RetryRun()
@@ -212,7 +220,7 @@ namespace ShapeNSlash.UI
             RectTransform rRect = retryObj.AddComponent<RectTransform>();
             rRect.anchorMin = new Vector2(0.5f, 0.5f);
             rRect.anchorMax = new Vector2(0.5f, 0.5f);
-            rRect.anchoredPosition = new Vector2(0f, -96f);
+            rRect.anchoredPosition = new Vector2(-148f, -96f);
             rRect.sizeDelta = new Vector2(260f, 64f);
 
             Image rImg = retryObj.AddComponent<Image>();
@@ -227,6 +235,31 @@ namespace ShapeNSlash.UI
             rlRect.anchorMax = Vector2.one;
             rlRect.offsetMin = Vector2.zero;
             rlRect.offsetMax = Vector2.zero;
+
+            GameObject menuObj = new GameObject("MainMenuButton");
+            menuObj.transform.SetParent(_endOverlay.transform, false);
+            RectTransform mRect = menuObj.AddComponent<RectTransform>();
+            mRect.anchorMin = new Vector2(0.5f, 0.5f);
+            mRect.anchorMax = new Vector2(0.5f, 0.5f);
+            mRect.anchoredPosition = new Vector2(148f, -96f);
+            mRect.sizeDelta = new Vector2(260f, 64f);
+
+            Image mImg = menuObj.AddComponent<Image>();
+            mImg.color = new Color(0.84f, 0.87f, 0.91f, 1f);
+            Button mBtn = menuObj.AddComponent<Button>();
+            mBtn.targetGraphic = mImg;
+            mBtn.onClick.AddListener(() =>
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene("MainMenu");
+            });
+
+            TextMeshProUGUI menuLabel = CreateTmp(menuObj.transform, "Label", "MAIN MENU", 24f, FontStyles.Bold, TextDark, TextAlignmentOptions.Center);
+            RectTransform mlRect = menuLabel.rectTransform;
+            mlRect.anchorMin = Vector2.zero;
+            mlRect.anchorMax = Vector2.one;
+            mlRect.offsetMin = Vector2.zero;
+            mlRect.offsetMax = Vector2.zero;
         }
 
         private static TextMeshProUGUI CreateTmp(Transform parent, string name, string text, float size, FontStyles style, Color color, TextAlignmentOptions align)
