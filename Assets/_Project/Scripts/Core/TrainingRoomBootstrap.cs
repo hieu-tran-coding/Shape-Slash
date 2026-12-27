@@ -11,11 +11,35 @@ namespace ShapeNSlash.Core
     /// </summary>
     public static class TrainingRoomBootstrap
     {
+        private static bool _sceneLoadedSubscribed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _sceneLoadedSubscribed = false;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeIfNeeded()
         {
-            Scene active = SceneManager.GetActiveScene();
-            if (active.name != "Tutorial") return;
+            if (!_sceneLoadedSubscribed)
+            {
+                SceneManager.sceneLoaded -= OnSceneLoaded;
+                SceneManager.sceneLoaded += OnSceneLoaded;
+                _sceneLoadedSubscribed = true;
+            }
+
+            InitializeSceneIfNeeded(SceneManager.GetActiveScene());
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            InitializeSceneIfNeeded(scene);
+        }
+
+        private static void InitializeSceneIfNeeded(Scene scene)
+        {
+            if (scene.name != "Tutorial") return;
 
             if (Object.FindAnyObjectByType<SlingshotController>() != null)
                 return;

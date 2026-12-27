@@ -9,11 +9,30 @@ namespace ShapeNSlash.Core
     public class HitstopHelper : MonoBehaviour
     {
         private static HitstopHelper _instance;
+        private static bool _isGamePaused;
         private Coroutine _activeRoutine;
+
+        public static bool IsGamePaused
+        {
+            get => _isGamePaused;
+            set
+            {
+                _isGamePaused = value;
+                if (value)
+                    Cancel();
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _instance = null;
+            _isGamePaused = false;
+        }
 
         public static void Trigger(float duration)
         {
-            if (duration <= 0f) return;
+            if (duration <= 0f || _isGamePaused || Time.timeScale <= 0f) return;
 
             if (_instance == null)
             {
@@ -23,6 +42,21 @@ namespace ShapeNSlash.Core
             }
 
             _instance.Play(duration);
+        }
+
+        public static void Cancel()
+        {
+            if (_instance != null && _instance._activeRoutine != null)
+            {
+                _instance.StopCoroutine(_instance._activeRoutine);
+                _instance._activeRoutine = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this)
+                _instance = null;
         }
 
         private void Play(float duration)
@@ -37,7 +71,8 @@ namespace ShapeNSlash.Core
         {
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(duration);
-            Time.timeScale = 1f;
+            if (!_isGamePaused)
+                Time.timeScale = 1f;
             _activeRoutine = null;
         }
     }
