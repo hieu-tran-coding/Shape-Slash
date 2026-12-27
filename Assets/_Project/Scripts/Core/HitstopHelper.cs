@@ -71,7 +71,7 @@ namespace ShapeNSlash.Core
         {
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(duration);
-            if (!_isGamePaused)
+            if (!_isGamePaused && Time.timeScale > 0f)
                 Time.timeScale = 1f;
             _activeRoutine = null;
         }

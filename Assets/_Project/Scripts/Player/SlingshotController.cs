@@ -19,8 +19,8 @@ namespace ShapeNSlash.Player
         [Header("Visuals")]
         [SerializeField] private Transform visualRoot;
         [SerializeField] private LineRenderer aimLine;
-        [SerializeField] private Color aimStartColor = new Color(0.25f, 0.9f, 1f, 0.9f);
-        [SerializeField] private Color aimMaxColor = new Color(1f, 0.85f, 0.25f, 0.95f);
+        [SerializeField] private Color aimStartColor = new Color(0.08f, 0.55f, 0.92f, 0.85f);
+        [SerializeField] private Color aimMaxColor = new Color(0.95f, 0.45f, 0.05f, 0.95f);
 
         public event Action<Vector2, float> OnDashStarted;
         public event Action OnDashCompleted;
@@ -44,9 +44,11 @@ namespace ShapeNSlash.Player
         private EventSystem _cachedEventSystem;
         private PointerEventData _pointerEventData;
 
+        public SlingshotConfig RuntimeConfig => config;
+
         public void SetConfig(SlingshotConfig newConfig)
         {
-            config = newConfig;
+            config = newConfig != null ? Instantiate(newConfig) : ScriptableObject.CreateInstance<SlingshotConfig>();
         }
 
         public void CancelDrag()
@@ -61,11 +63,11 @@ namespace ShapeNSlash.Player
         {
             _rb = GetComponent<Rigidbody2D>();
             _rb.gravityScale = 0f;
+            _rb.linearDamping = 14f;
             _rb.freezeRotation = true;
             _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
-            if (config == null)
-                config = ScriptableObject.CreateInstance<SlingshotConfig>();
+            config = config != null ? Instantiate(config) : ScriptableObject.CreateInstance<SlingshotConfig>();
 
             if (visualRoot == null)
                 visualRoot = transform;
@@ -86,7 +88,12 @@ namespace ShapeNSlash.Player
 
         private void FixedUpdate()
         {
-            if (!IsDashing) return;
+            if (!IsDashing)
+            {
+                if (_rb.linearVelocity.sqrMagnitude > 0f)
+                    _rb.linearVelocity = Vector2.zero;
+                return;
+            }
 
             _dashElapsed += Time.fixedDeltaTime;
             float t = Mathf.Clamp01(_dashElapsed / config.dashDuration);

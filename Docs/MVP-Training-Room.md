@@ -34,6 +34,6 @@ Validate that the core **1-input slingshot dash + slash** mechanic feels smooth,
 ---
 
 ## 4. Done Criteria (Playtest Check)
-- [ ] Dragging and releasing the mouse consistently dashes in the aimed direction with smooth camera tracking.
-- [ ] Slashes reliably hit the dummy with clear visual feedback (arc + hit flash + HP decrement).
-- [ ] Dummy resets cleanly after reaching `0 HP`, with **0 console errors** in Play Mode.
+- [x] Dragging and releasing the mouse consistently dashes in the aimed direction with smooth camera tracking.
+- [x] Slashes reliably hit the dummy with clear visual feedback (arc + hit flash + HP decrement).
+- [x] Dummy resets cleanly after reaching `0 HP`, with **0 console errors** in Play Mode.

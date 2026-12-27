@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using ShapeNSlash.Core;
 using ShapeNSlash.Player;
+using ShapeNSlash.Progression;
 
 namespace ShapeNSlash.UI
 {
@@ -38,6 +39,7 @@ namespace ShapeNSlash.UI
         private bool _hintDismissEarly;
         private float _hintDismissTime;
         private SlingshotController _trackedSlingshot;
+        private UpgradeManager _upgradeManager;
 
         private const float HintFadeInDuration  = 0.35f;
         private const float HintHoldDuration    = 4.50f;
@@ -229,7 +231,7 @@ namespace ShapeNSlash.UI
                     MenuTheme.EmitSoundCue("ui_back");
                     ResumeGame();
                 }
-                else
+                else if (!IsLevelUpSelectionOpen())
                 {
                     MenuTheme.EmitSoundCue("ui_click");
                     PauseGame();
@@ -310,9 +312,16 @@ namespace ShapeNSlash.UI
             UnbindSlingshot();
         }
 
+        private bool IsLevelUpSelectionOpen()
+        {
+            if (_upgradeManager == null)
+                _upgradeManager = Object.FindAnyObjectByType<UpgradeManager>();
+            return _upgradeManager != null && _upgradeManager.IsSelectionOpen;
+        }
+
         public void PauseGame()
         {
-            if (_isPaused || _isTransitioning) return;
+            if (_isPaused || _isTransitioning || IsLevelUpSelectionOpen()) return;
 
             _isPaused = true;
             _isSettingsOpen = false;

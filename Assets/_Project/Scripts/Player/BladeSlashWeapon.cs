@@ -18,23 +18,24 @@ namespace ShapeNSlash.Player
 
         [Header("Slash VFX")]
         [SerializeField] private LineRenderer slashArcRenderer;
-        [SerializeField] private Color slashColor = new Color(1f, 0.95f, 0.55f, 0.95f);
+        [SerializeField] private Color slashColor = new Color(0.08f, 0.45f, 0.9f, 0.92f);
 
         private SlingshotController _slingshot;
         private CameraFollow2D _cameraFollow;
         private Coroutine _vfxRoutine;
         private readonly HashSet<IDamageable> _hitTargetsThisSwing = new HashSet<IDamageable>();
 
+        public WeaponConfig RuntimeConfig => config;
+
         public void SetConfig(WeaponConfig newConfig)
         {
-            config = newConfig;
+            config = newConfig != null ? Instantiate(newConfig) : ScriptableObject.CreateInstance<WeaponConfig>();
         }
 
         private void Awake()
         {
             _slingshot = GetComponent<SlingshotController>();
-            if (config == null)
-                config = ScriptableObject.CreateInstance<WeaponConfig>();
+            config = config != null ? Instantiate(config) : ScriptableObject.CreateInstance<WeaponConfig>();
 
             if (Camera.main != null)
                 _cameraFollow = Camera.main.GetComponent<CameraFollow2D>();
