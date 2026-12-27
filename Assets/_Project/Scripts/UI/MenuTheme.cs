@@ -186,6 +186,36 @@ namespace ShapeNSlash.UI
             return txt;
         }
 
+        /// <summary>
+        /// TextMeshPro label for new arcade screens (crisp SDF). Single-line by default with auto-shrink so
+        /// text never overflows its rect at 16:9 / 4:3 resolutions.
+        /// </summary>
+        public static TMPro.TextMeshProUGUI CreateTmp(
+            string name,
+            Transform parent,
+            string content,
+            float fontSize,
+            Color color,
+            TMPro.TextAlignmentOptions alignment = TMPro.TextAlignmentOptions.Left,
+            TMPro.FontStyles style = TMPro.FontStyles.Bold,
+            bool wrap = false)
+        {
+            RectTransform rt = CreateRect(name, parent);
+            TMPro.TextMeshProUGUI tmp = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
+            tmp.text = content;
+            tmp.fontSize = fontSize;
+            tmp.color = color;
+            tmp.alignment = alignment;
+            tmp.fontStyle = style;
+            tmp.textWrappingMode = wrap ? TMPro.TextWrappingModes.Normal : TMPro.TextWrappingModes.NoWrap;
+            tmp.overflowMode = TMPro.TextOverflowModes.Overflow;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMax = fontSize;
+            tmp.fontSizeMin = Mathf.Max(8f, fontSize * 0.55f);
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
         public static void ConfigureCanvasScaler(UnityEngine.UI.CanvasScaler scaler)
         {
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;

@@ -91,3 +91,78 @@
 - **`LevelUpUI.cs`:** Raised canvas `sortingOrder` to `120` so the level-up overlay renders above `[PauseMenuUI]` (`100`).
 - **`PauseMenuController.cs`:** Guarded `PauseGame()` and pause hotkey toggle while `UpgradeManager.IsSelectionOpen` is active.
 - **`HitstopHelper.cs`:** Guarded `HitstopRoutine` with `Time.timeScale > 0f` so a finishing hitstop pulse cannot restore `Time.timeScale = 1f` during a level-up pause.
+## Phase 3 — Full Enemy Roster, Waves & Boss Fight (`feat/phase3-enemies-boss`)
+**Goal:** Deliver a complete 10-minute playable run in `Gameplay.unity` with all 6 GDD enemy shapes, escalating off-screen waves, a multi-phase Decagon Boss, and Victory/Game Over resolution.
+
+### Enemies & Boss (`Assets/_Project/Scripts/Enemies/`)
+| File | What & Why |
+| --- | --- |
+| `EnemyDefinition.cs` | `ScriptableObject` defining all 6 enemy types (`EnemyBehaviorType`) with `CreateDefaultRoster()` so waves work out-of-the-box. |
+| `EnemyProjectile.cs` | Trigger projectile fired by Triangles and the Boss; respects player dash invulnerability. |
+| `ExplosionHazard.cs` | Telegraphed expanding ring hazard spawned on Pentagon (`5 HP`) death before detonating. |
+| `EnemyController.cs` | Implements `IDamageable` for all 6 shapes (`1–6 HP`), center TMP HP label, ranged AI, Hexagon regen, Pentagon death blast, knockback, and EXP drops. |
+| `PolygonBoss.cs` | Giant 10-sided Decagon Boss (`60 HP`) with 2 phases alternating radial projectile volleys, telegraphed dash charges, and minion summons. |
+| `WaveSpawner.cs` | Escalating off-screen spawner (groups of 4 Circles, pairs of 2 HP Circles, etc.) over a `600s` run (`useFastDebugTimer` = `60s` + `Spawn Boss Now` context menu). |
+
+### Core & UI
+| File | What & Why |
+| --- | --- |
+| `RunEndUI.cs` | Top-center Boss HP bar + white-theme `VICTORY!` / `GAME OVER` overlay showing time survived, level reached, and `RETRY` button. |
+| `GameplayBootstrap.cs` | Auto-bootstraps `Gameplay.unity` (leaving `Tutorial.unity` untouched) with player, white grid, `WaveSpawner`, `HudController`, `LevelUpUI`, and `RunEndUI`. |
+| `Gameplay.unity` | Dedicated full-run scene copied from `Tutorial.unity`. |
+
+---
+
+## Phase 4 — Characters, Menus & Meta-Progression (`feat/phase4-characters-meta`)
+**Goal:** Add the Main Menu, `Esc` Pause Menu, 3 distinct playable shapes, and offline JSON meta-progression saves.
+
+### Data & Progression
+| File | What & Why |
+| --- | --- |
+| `SaveData.cs` / `SaveSystem.cs` | Offline JSON save (`Application.persistentDataPath/shape_n_slash_save.json`) storing upgrade points, best time, boss defeats, unlocked/selected characters, EXP boost level, extra reroll level, and screen shake toggle. |
+| `CharacterDefinition.cs` | `ScriptableObject` with `CreateDefaultRoster()` for **Circle • Blade** (unlocked), **Triangle • Spear** (10 pts, long narrow piercing dash), and **Square • Hammer** (15 pts, 4 HP heavy 360° shockwave). |
+
+### UI & Scenes
+| File | What & Why |
+| --- | --- |
+| `MainMenuUI.cs` / `MainMenuBootstrap.cs` / `MainMenu.unity` | White-grid Main Menu with `PLAY`, `TRAINING ROOM`, `CHARACTERS & UPGRADES` (unlock/select shapes + buy EXP/Reroll upgrades), `SETTINGS` (screen shake, reset save), and `QUIT`. |
+| `PauseMenuUI.cs` | `Esc`-toggled pause menu during `Gameplay`/`Tutorial` (`RESUME`, `RESTART`, `SCREEN SHAKE`, `MAIN MENU`). Safely ignores `Esc` when Level-Up or Run-End overlays are active. |
+
+### Modified Existing Scripts
+- **`GameplayBootstrap.cs` / `TrainingRoomBootstrap.cs`:** Apply selected `CharacterDefinition` (sprite, color, slash color, HP, dash/weapon stats), meta-upgrade bonuses, screen shake setting, and spawn `PauseMenuUI`.
+- **`BladeSlashWeapon.cs` / `PlayerHealth.cs` / `UpgradeManager.cs`:** Added `SetSlashColor`, `SetMaxHp`, and `AddBonusRerolls` helpers.
+- **`RunEndUI.cs`:** Awards Upgrade Points on run end (`+5` base + `1/30s` + `+20` Boss win), saves best time & boss defeats, and adds a `MAIN MENU` button next to `RETRY`.
+- **`ProjectSettings/EditorBuildSettings.asset`:** Added `MainMenu.unity` (index 0), `Gameplay.unity`, and `Tutorial.unity` with valid GUIDs (replaced deleted `SampleScene.unity`).
+- **Scene transition bootstrap fix (`MainMenuBootstrap.cs`, `GameplayBootstrap.cs`, `TrainingRoomBootstrap.cs`):** Switched from one-shot `AfterSceneLoad` to `BeforeSceneLoad` + `SceneManager.sceneLoaded` so navigating between `MainMenu`, `Gameplay`, and `Tutorial` always runs the target scene's bootstrapper.
+- **`DebugMenuUI.cs`:** Added an Editor/Development-only corner debug menu (`F1` / `` ` `` or bottom-right badge) for adding upgrade points, unlocking all shapes, triggering level-ups, buffing damage, healing, spawning the Boss, triggering Game Over, reloading scenes, and resetting saves. Excluded from release builds via `#if UNITY_EDITOR || DEVELOPMENT_BUILD`.
+- **`MainMenuUI.cs`:** Pressing `PLAY` now opens a roundabout/carousel **Character Select** screen (`<` and `>` arrows cycling through Circle, Triangle, Square with side previews, attribute box below displaying HP/DMG/Dash/Range/Arc/Knockback, and `UNLOCK` / `START RUN` button). Separated permanent meta-upgrades into an `UPGRADES` button on the Home screen.
+
+---
+
+## Menu & Main Integration — `feat/menu` merged with `main` (`da63ef6`)
+**Goal:** Combine Phase 3/4 gameplay (enemies, boss, characters, save, Gameplay scene) with the `feat/menu` arcade UI without duplicate menus, pause systems or event systems.
+
+### Kept from `feat/menu` (ours)
+- `MainMenu.unity` + meta GUID `4a8d91e3...` (build list: `MainMenu` → `Gameplay` → `Tutorial`), `GameMenuBootstrap`, `MainMenuController`, `PauseMenuController`, `SharedModals`, `MenuTheme`, vector art, credits, volume/fullscreen/VSync settings and exit confirmation.
+
+### Removed (redundant incoming UI)
+- `MainMenuUI.cs`, `MainMenuBootstrap.cs`, `PauseMenuUI.cs` (+ `.meta`): replaced by the arcade equivalents. `DebugMenuUI` has no dependency on them.
+
+### Changes
+| File | What & Why |
+| --- | --- |
+| `MetaProgressionModals.cs` (new) | `CharacterSelectModalView` (carousel with `<`/`>` arrows, side previews, vector shape, stats from `CharacterDefinition`, `START RUN` / `UNLOCK` by point cost), `UpgradesModalView` (EXP Boost / Extra Rerolls, original costs/caps), `ConfirmModalView`, `ShapePreviewGraphic`. |
+| `MainMenuController.cs` | Home now shows save-backed **Upgrade Points / Best Time / Boss Wins**; added `TRAINING ROOM` (`Tutorial`) and `UPGRADES`; `PLAY` opens the carousel which loads `Gameplay`; Reset Save requires confirmation; refreshes on `SaveSystem.OnSaveChanged`; Left/Right/A/D cycle shapes. |
+| `SharedModals.cs` | `SettingsModalView` gets an optional `SAVE DATA` row (Main Menu only) wired to the reset confirmation. |
+| `GameSettings.cs` / `SaveSystem.cs` | Screen shake now lives only in `SaveData.enableScreenShake` (no PlayerPrefs duplicate). Added `SaveSystem.OnSaveChanged` + static reset for Domain Reload off. JSON schema unchanged. |
+| `GameMenuBootstrap.cs` | Mounts the single `PauseMenuController` on both `Tutorial` and `Gameplay`. |
+| `PauseMenuController.cs` | Never opens over Level-Up / Run-End, yields if either opens while paused, scene-aware subtitle. |
+| `RunEndUI.cs` | Arcade-styled end overlay (TMP): time, level, **points earned**, total points, best time (+ new-best), `RETRY` (active scene) / `MAIN MENU`; exposes `IsRunEnded`; freezes via `HitstopHelper.IsGamePaused`. Boss HP bar and reward formula unchanged. |
+| `GameplayBootstrap.cs` / `TrainingRoomBootstrap.cs` | Keep character/meta-upgrade/boss/wave setup; removed `PauseMenuUI` spawn; scene hook uses `SubsystemRegistration` reset + `AfterSceneLoad` init + `sceneLoaded` (Domain Reload off safe). |
+| `MenuTheme.cs` | Added `CreateTmp` (auto-shrink TMP label) for new arcade screens. |
+| `DebugMenuUI.cs` | Toggle badge moved to right-edge mid-height so it never overlaps the menu footer / HUD. |
+| `ProjectSettings/EditorBuildSettings.asset` | `MainMenu` (ours), `Gameplay`, `Tutorial` GUIDs verified. |
+
+### Stable UI object names (tests)
+`MainMenu`: `PlayButton`, `TrainingRoomButton`, `UpgradesButton`, `SettingsButton`, `CreditsButton`, `QuitButton`, `StatPoints/StatBestTime/StatBossWins` (child `Value`), modals `CharacterSelectModal` (`CarouselPrevButton`, `CarouselNextButton`, `CurrentShape`, `PrevShape`, `NextShape`, `CharacterName`, `StartRunButton`, `UnlockButton`, `CharacterSelectBackButton`), `UpgradesModal` (`ExpBoostRow`, `ExpBoostBuyButton`, `ExtraRerollsRow`, `RerollBuyButton`, `UpgradesBackButton`), `SettingsModal` (`ResetSaveButton`), `ResetSaveConfirmModal` (`ResetSaveCancelButton`, `ResetSaveConfirmButton`). Pause: `[PauseMenuUI]` → `HudPauseButton`, `PauseModal` (`ResumeButton`, `SettingsButton`, `RestartButton`, `MainMenuButton`). End: `RunEndOverlay` (`RunEndTitle`, `PointsEarnedRow`, `TotalPointsRow`, `RetryButton`, `MainMenuButton`).
+- **HUD & Settings polish:** Enabled `childControlWidth`/`childControlHeight` on `HudController` hearts row (fixes HP overlapping EXP bar) and widened `SettingsModal` `ResetDefaultsButton` (`236f` → `288f`).

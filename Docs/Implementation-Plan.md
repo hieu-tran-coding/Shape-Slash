@@ -82,32 +82,31 @@ Assets/
 
 ### Phase 3 — Full Enemy Roster, Wave Director & Boss Fight
 *Goal: Build a complete 10–15 minute playable run (GDD §3.1, §3.4, §4.5).*
-- [ ] **6 Geometric Enemy Types (Sides = HP):**
+- [x] **6 Geometric Enemy Types (Sides = HP):**
   - `1 HP` **Circle:** Fast, spawns in groups of 4.
   - `2 HP` **Circle:** Medium speed, spawns in pairs.
   - `3 HP` **Triangle:** Ranged attacker (keeps distance and fires projectiles).
   - `4 HP` **Square:** Medium speed bruiser.
   - `5 HP` **Pentagon:** Explodes on death (area hazard/damage).
   - `6 HP` **Hexagon:** Slow, regenerates HP if not damaged continuously.
-- [ ] **Wave & Spawn Director:**
+- [x] **Wave & Spawn Director:**
   - Spawn enemies off-screen from all 4 sides with escalating spawn rate and enemy tier mix over time.
-- [ ] **Final Boss & Run Resolution:**
-  - Spawn the Boss when the run timer reaches the target duration (10–15 min for prototype/first playable).
-  - Implement Victory state (boss defeated → run summary) and Game Over state (0 HP → reset run).
+- [x] **Final Boss & Run Resolution:**
+  - Spawn the Boss when the run timer reaches the target duration (10 min MVP, plus fast debug timer option).
+  - Implement Victory state (boss defeated → run summary) and Game Over state (0 HP → retry/reset run).
 
 ---
 
 ### Phase 4 — Characters, Tutorial & Meta-Progression
 *Goal: Add replayability and onboarding (GDD §3.3, §5.1–5.3, §7.1).*
-- [ ] **Multiple Playable Shapes:**
-  - Create distinct `CharacterDefinition` assets (different body shapes, starting HP, unique weapons/attack styles, and character-specific upgrades).
-- [ ] **Meta-Progression & Local Save (`MEC-07`, §4.10, §5.1):**
-  - Persist local save data (JSON in `Application.persistentDataPath`) for unlocked characters, difficulties, and meta-upgrades (EXP gain boost, upgrade rerolls, partial score retention).
-  - Support continuing/resuming an active run if exited mid-run (GDD §4.10, §9.2), while resetting in-run upgrades on death.
-- [ ] **Onboarding Tutorial (GDD §5.2):**
-  - Short interactive intro teaching drag-and-drop movement + attacking against simple enemies before launching into a real run.
-- [ ] **Full Menu Flow (GDD §9.2):**
-  - Main Menu (`Continue` disabled if no save, `New Game`, `Settings`, `Credits`, `Quit`) + Pause Menu (`Resume`, `Settings`, `Return to Main Menu` with confirmation if unsaved).
+- [x] **Multiple Playable Shapes:**
+  - Create distinct `CharacterDefinition` assets/roster (Circle • Blade, Triangle • Spear, Square • Hammer) with different HP, dash profiles, and slash arcs.
+- [x] **Meta-Progression & Local Save (`MEC-07`, §4.10, §5.1):**
+  - Persist local save data (JSON in `Application.persistentDataPath`) for unlocked characters, permanent meta-upgrades (EXP gain boost, extra rerolls), best time, and boss wins.
+- [x] **Onboarding Tutorial (GDD §5.2):**
+  - Reusable Training Room (`Tutorial.unity`) accessible straight from the Main Menu.
+- [x] **Full Menu Flow (GDD §9.2):**
+  - Main Menu (navy/cyan arcade theme: `PLAY` → shape carousel, `TRAINING ROOM`, `UPGRADES`, `SETTINGS` incl. confirmed `RESET SAVE`, `CREDITS`, `QUIT`) + shared `Esc` Pause Menu on `Gameplay` and `Tutorial` (`RESUME`, `SETTINGS`, `RESTART`, `MAIN MENU`) and arcade-styled Victory / Game Over overlay (`RETRY`, `MAIN MENU`, points earned). Gameplay scenes keep the white grid background.
 
 ---
 

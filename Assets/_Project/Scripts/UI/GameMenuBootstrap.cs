@@ -9,7 +9,7 @@ namespace ShapeNSlash.UI
 {
     /// <summary>
     /// Runtime UI bootstrap: initializes once, subscribes SceneManager.sceneLoaded safely (even with Domain Reload off),
-    /// guarantees a single InputSystem-driven EventSystem, and mounts MainMenu or PauseMenu UI for the active scene.
+    /// guarantees a single InputSystem-driven EventSystem, and mounts MainMenu (MainMenu) or the shared PauseMenu (Tutorial + Gameplay) UI for the active scene.
     /// </summary>
     public static class GameMenuBootstrap
     {
@@ -65,8 +65,9 @@ namespace ShapeNSlash.UI
                     controller.BuildUI(canvas.transform);
                 }
             }
-            else if (scene.name == "Tutorial")
+            else if (scene.name == "Tutorial" || scene.name == "Gameplay")
             {
+                // One shared pause menu for both Training Room and full runs (found lazily: Level-Up / Run-End / Slingshot)
                 EnsureEventSystem();
 
                 if (Object.FindAnyObjectByType<PauseMenuController>() == null)

@@ -27,6 +27,11 @@ namespace ShapeNSlash.Player
 
         public WeaponConfig RuntimeConfig => config;
 
+        public void SetSlashColor(Color color)
+        {
+            slashColor = color;
+        }
+
         public void SetConfig(WeaponConfig newConfig)
         {
             config = newConfig != null ? Instantiate(newConfig) : ScriptableObject.CreateInstance<WeaponConfig>();

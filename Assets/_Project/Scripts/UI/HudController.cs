@@ -190,8 +190,8 @@ namespace ShapeNSlash.UI
 
             HorizontalLayoutGroup hlg = heartsObj.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 10f;
-            hlg.childControlWidth = false;
-            hlg.childControlHeight = false;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = false;
 

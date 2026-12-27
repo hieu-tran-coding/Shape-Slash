@@ -4,13 +4,15 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using ShapeNSlash.Core;
+using ShapeNSlash.Progression;
 
 namespace ShapeNSlash.UI
 {
     /// <summary>
     /// Builds and drives the Main Menu screen:
     /// full-bleed midnight navy grid + starfield, left ~40% custom vector wordmark + vertical menu,
-    /// right ~55% animated bespoke vector illustration, clean footer, and Settings / Credits / Quit modals.
+    /// right ~55% animated bespoke vector illustration, save-backed stats, and the PLAY carousel / Upgrades /
+    /// Settings (+ confirmed Reset Save) / Credits / Quit modals.
     /// </summary>
     public class MainMenuController : MonoBehaviour
     {
@@ -19,7 +21,10 @@ namespace ShapeNSlash.UI
             None,
             Settings,
             Credits,
-            QuitConfirm
+            QuitConfirm,
+            CharacterSelect,
+            Upgrades,
+            ResetSaveConfirm
         }
 
         private CanvasGroup _starsGroupA;
@@ -27,13 +32,22 @@ namespace ShapeNSlash.UI
         private RectTransform _wordmarkRt;
 
         private ArcadeButton _playButton;
+        private ArcadeButton _trainingButton;
+        private ArcadeButton _upgradesButton;
         private ArcadeButton _settingsButton;
         private ArcadeButton _creditsButton;
         private ArcadeButton _quitButton;
 
+        private TMPro.TextMeshProUGUI _pointsValue;
+        private TMPro.TextMeshProUGUI _bestTimeValue;
+        private TMPro.TextMeshProUGUI _bossWinsValue;
+
         private SettingsModalView _settingsModal;
         private CreditsModalView _creditsModal;
         private QuitConfirmModalView _quitModal;
+        private CharacterSelectModalView _characterModal;
+        private UpgradesModalView _upgradesModal;
+        private ConfirmModalView _resetConfirmModal;
 
         private ActiveModal _activeModal = ActiveModal.None;
         private UnityEngine.UI.Selectable _returnSelectable;
@@ -78,6 +92,9 @@ namespace ShapeNSlash.UI
             // Subtle geometric accent bar & arcade tagline beneath wordmark
             BuildTagline(leftCol);
 
+            // Save-backed points / best time / boss wins
+            BuildStatsStrip(leftCol);
+
             // Vertical menu stack aligned cleanly under wordmark
             BuildMenuButtons(leftCol);
 
@@ -85,9 +102,18 @@ namespace ShapeNSlash.UI
             BuildFooter(canvasRoot);
 
             // 5. Topmost modal dialogs
-            _settingsModal = new SettingsModalView(canvasRoot, CloseActiveModal);
+            _settingsModal = new SettingsModalView(canvasRoot, CloseActiveModal, RequestResetSave);
             _creditsModal  = new CreditsModalView(canvasRoot, CloseActiveModal);
             _quitModal     = new QuitConfirmModalView(canvasRoot, CloseActiveModal, QuitConfirmModalView.ExecuteQuit);
+            _characterModal = new CharacterSelectModalView(canvasRoot, CloseActiveModal, StartRun);
+            _upgradesModal = new UpgradesModalView(canvasRoot, CloseActiveModal);
+            _resetConfirmModal = new ConfirmModalView(
+                canvasRoot, "ResetSaveConfirmModal", "RESET SAVE?", "THIS CANNOT BE UNDONE",
+                "This permanently erases your upgrade points, unlocked shapes, permanent upgrades, best time and boss wins.",
+                "RESET SAVE", "ResetSaveCancelButton", "ResetSaveConfirmButton",
+                CloseActiveModal, ConfirmResetSave);
+
+            RefreshAll();
 
             // Initial focus on PLAY for instant keyboard navigation
             SelectDefaultPlay();
@@ -149,44 +175,101 @@ namespace ShapeNSlash.UI
             tagText.rectTransform.offsetMax = Vector2.zero;
         }
 
+        private void BuildStatsStrip(RectTransform leftCol)
+        {
+            // Real save-backed stats: points, best survival time and boss victories (no placeholder data)
+            RectTransform strip = MenuTheme.CreateRect("StatsStrip", leftCol);
+            strip.anchorMin = new Vector2(0f, 0.438f);
+            strip.anchorMax = new Vector2(1f, 0.495f);
+            strip.offsetMin = Vector2.zero;
+            strip.offsetMax = Vector2.zero;
+
+            _pointsValue = CreateStatChip(strip, "StatPoints", "UPGRADE POINTS", 0, MenuTheme.Orange);
+            _bestTimeValue = CreateStatChip(strip, "StatBestTime", "BEST TIME", 1, MenuTheme.Aqua);
+            _bossWinsValue = CreateStatChip(strip, "StatBossWins", "BOSS WINS", 2, MenuTheme.Purple);
+        }
+
+        private static TMPro.TextMeshProUGUI CreateStatChip(RectTransform strip, string name, string label, int slot, Color accent)
+        {
+            RectTransform chip = MenuTheme.CreateRect(name, strip);
+            chip.anchorMin = new Vector2(slot / 3f, 0f);
+            chip.anchorMax = new Vector2((slot + 1) / 3f, 1f);
+            chip.offsetMin = new Vector2(slot == 0 ? 0f : 4f, 0f);
+            chip.offsetMax = new Vector2(slot == 2 ? 0f : -4f, 0f);
+
+            ChamferedPanelGraphic bg = chip.gameObject.AddComponent<ChamferedPanelGraphic>();
+            bg.SetChamfer(3f, 9f, 3f, 9f);
+            bg.fillColor = MenuTheme.PanelCardFill;
+            bg.borderColor = MenuTheme.PanelBorder;
+            bg.borderThickness = 1.5f;
+            bg.drawShadow = false;
+            bg.drawLeftAccent = true;
+            bg.leftAccentWidth = 4f;
+            bg.leftAccentColor = accent;
+            bg.raycastTarget = false;
+
+            TMPro.TextMeshProUGUI labelTmp = MenuTheme.CreateTmp("Label", chip, label, 12f, MenuTheme.TextSecondary, TMPro.TextAlignmentOptions.Left);
+            labelTmp.rectTransform.anchorMin = new Vector2(0f, 0.54f);
+            labelTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
+            labelTmp.rectTransform.offsetMin = new Vector2(14f, 0f);
+            labelTmp.rectTransform.offsetMax = new Vector2(-6f, -2f);
+
+            TMPro.TextMeshProUGUI value = MenuTheme.CreateTmp("Value", chip, "-", 22f, MenuTheme.TextPrimary, TMPro.TextAlignmentOptions.Left);
+            value.rectTransform.anchorMin = new Vector2(0f, 0f);
+            value.rectTransform.anchorMax = new Vector2(1f, 0.58f);
+            value.rectTransform.offsetMin = new Vector2(14f, 2f);
+            value.rectTransform.offsetMax = new Vector2(-6f, 0f);
+            return value;
+        }
+
         private void BuildMenuButtons(RectTransform leftCol)
         {
             RectTransform stack = MenuTheme.CreateRect("MenuStack", leftCol);
-            stack.anchorMin = new Vector2(0f, 0.020f);
-            stack.anchorMax = new Vector2(1f, 0.470f);
+            stack.anchorMin = new Vector2(0f, 0.010f);
+            stack.anchorMax = new Vector2(1f, 0.425f);
             stack.offsetMin = Vector2.zero;
             stack.offsetMax = Vector2.zero;
 
             UnityEngine.UI.VerticalLayoutGroup vlg = stack.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             vlg.childAlignment = TextAnchor.UpperLeft;
-            vlg.spacing = 14f;
-            vlg.padding = new RectOffset(2, 0, 6, 0);
+            vlg.spacing = 8f;
+            vlg.padding = new RectOffset(2, 0, 4, 0);
             vlg.childControlWidth = false;
             vlg.childControlHeight = false;
             vlg.childForceExpandWidth = false;
             vlg.childForceExpandHeight = false;
 
-            // Primary wide bright aqua slightly chamfered PLAY button with custom triangular play icon
+            // Primary wide bright aqua slightly chamfered PLAY button with custom triangular play icon (opens the shape carousel)
             _playButton = ArcadeButton.Create(
                 stack,
                 "PlayButton",
                 "PLAY",
                 ArcadeButtonStyle.PrimaryPlay,
-                new Vector2(380f, 76f),
+                new Vector2(380f, 68f),
                 VectorIconType.Play,
                 OnPlayClicked);
 
             // Subtle breathing gap between primary CTA and secondary controls
             RectTransform spacer = MenuTheme.CreateRect("Spacer", stack);
-            spacer.sizeDelta = new Vector2(10f, 6f);
+            spacer.sizeDelta = new Vector2(10f, 2f);
 
-            // Smaller dark outlined secondary buttons
+            Vector2 secondarySize = new Vector2(276f, 42f);
+
+            _trainingButton = ArcadeButton.Create(
+                stack, "TrainingRoomButton", "TRAINING ROOM", ArcadeButtonStyle.SecondaryOutlined,
+                secondarySize, VectorIconType.DragArrow, OnTrainingClicked);
+
+            _upgradesButton = ArcadeButton.Create(
+                stack, "UpgradesButton", "UPGRADES", ArcadeButtonStyle.SecondaryOutlined,
+                secondarySize, VectorIconType.ChevronRight,
+                () => OpenModal(ActiveModal.Upgrades, _upgradesButton.Button));
+
             _settingsButton = ArcadeButton.Create(
                 stack,
                 "SettingsButton",
                 "SETTINGS",
                 ArcadeButtonStyle.SecondaryOutlined,
-                new Vector2(276f, 52f),
+                secondarySize,
                 VectorIconType.Settings,
                 () => OpenModal(ActiveModal.Settings, _settingsButton.Button));
 
@@ -195,7 +278,7 @@ namespace ShapeNSlash.UI
                 "CreditsButton",
                 "CREDITS",
                 ArcadeButtonStyle.SecondaryOutlined,
-                new Vector2(276f, 52f),
+                secondarySize,
                 VectorIconType.Credits,
                 () => OpenModal(ActiveModal.Credits, _creditsButton.Button));
 
@@ -204,11 +287,13 @@ namespace ShapeNSlash.UI
                 "QuitButton",
                 "QUIT",
                 ArcadeButtonStyle.SecondaryOutlined,
-                new Vector2(276f, 52f),
+                secondarySize,
                 VectorIconType.Quit,
                 () => OpenModal(ActiveModal.QuitConfirm, _quitButton.Button));
 
-            WireVerticalNavigation(_playButton.Button, _settingsButton.Button, _creditsButton.Button, _quitButton.Button);
+            WireVerticalNavigation(
+                _playButton.Button, _trainingButton.Button, _upgradesButton.Button,
+                _settingsButton.Button, _creditsButton.Button, _quitButton.Button);
         }
 
         private static void BuildFooter(Transform canvasRoot)
@@ -278,6 +363,33 @@ namespace ShapeNSlash.UI
                 MenuTheme.EmitSoundCue("ui_back");
                 CloseActiveModal();
             }
+
+            // Keyboard / D-pad carousel cycling while the PLAY screen is open
+            if (_activeModal == ActiveModal.CharacterSelect)
+            {
+                int step = GetCarouselStepThisFrame();
+                if (step != 0)
+                    _characterModal.Cycle(step);
+            }
+        }
+
+        private static int GetCarouselStepThisFrame()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) return -1;
+                if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) return 1;
+            }
+
+            Gamepad gp = Gamepad.current;
+            if (gp != null)
+            {
+                if (gp.dpad.left.wasPressedThisFrame) return -1;
+                if (gp.dpad.right.wasPressedThisFrame) return 1;
+            }
+
+            return 0;
         }
 
         private static bool WasCancelPressedThisFrame()
@@ -295,6 +407,21 @@ namespace ShapeNSlash.UI
 
         private void OnPlayClicked()
         {
+            OpenModal(ActiveModal.CharacterSelect, _playButton.Button);
+        }
+
+        private void OnTrainingClicked()
+        {
+            LoadScene("Tutorial");
+        }
+
+        private void StartRun()
+        {
+            LoadScene("Gameplay");
+        }
+
+        private void LoadScene(string sceneName)
+        {
             if (_isLoadingScene) return;
             _isLoadingScene = true;
 
@@ -302,7 +429,33 @@ namespace ShapeNSlash.UI
             HitstopHelper.Cancel();
             Time.timeScale = 1f;
 
-            SceneManager.LoadScene("Tutorial");
+            SceneManager.LoadScene(sceneName);
+        }
+
+        private void OnEnable()
+        {
+            SaveSystem.OnSaveChanged += RefreshAll;
+        }
+
+        private void OnDisable()
+        {
+            SaveSystem.OnSaveChanged -= RefreshAll;
+        }
+
+        /// <summary>Refreshes every save-backed view (home stats, carousel, upgrades, settings toggles).</summary>
+        private void RefreshAll()
+        {
+            if (_pointsValue != null)
+            {
+                SaveData save = SaveSystem.Data;
+                _pointsValue.text = save.upgradePoints.ToString();
+                _bestTimeValue.text = save.bestTimeSeconds > 0f ? ArcadeLayout.FormatTime(save.bestTimeSeconds) : "--:--";
+                _bossWinsValue.text = save.bossDefeats.ToString();
+            }
+
+            _characterModal?.Refresh();
+            _upgradesModal?.Refresh();
+            _settingsModal?.RefreshFromSettings();
         }
 
         private void OpenModal(ActiveModal modal, UnityEngine.UI.Selectable returnTarget)
@@ -322,11 +475,27 @@ namespace ShapeNSlash.UI
                 case ActiveModal.QuitConfirm:
                     _quitModal.Show();
                     break;
+                case ActiveModal.CharacterSelect:
+                    _characterModal.Show();
+                    break;
+                case ActiveModal.Upgrades:
+                    _upgradesModal.Show();
+                    break;
+                case ActiveModal.ResetSaveConfirm:
+                    _resetConfirmModal.Show();
+                    break;
             }
         }
 
         private void CloseActiveModal()
         {
+            // Backing out of the reset confirmation returns to Settings instead of the home screen
+            if (_activeModal == ActiveModal.ResetSaveConfirm)
+            {
+                OpenModal(ActiveModal.Settings, _settingsButton.Button);
+                return;
+            }
+
             CloseAllModalViews();
             _activeModal = ActiveModal.None;
 
@@ -338,11 +507,28 @@ namespace ShapeNSlash.UI
             }
         }
 
+        private void RequestResetSave()
+        {
+            OpenModal(ActiveModal.ResetSaveConfirm, _settingsButton.Button);
+        }
+
+        private void ConfirmResetSave()
+        {
+            SaveSystem.ResetSave();          // raises OnSaveChanged -> RefreshAll
+            GameSettings.ApplySceneSettings();
+            _characterModal.SyncToSavedSelection();
+            RefreshAll();
+            OpenModal(ActiveModal.Settings, _settingsButton.Button);
+        }
+
         private void CloseAllModalViews()
         {
             _settingsModal?.Hide();
             _creditsModal?.Hide();
             _quitModal?.Hide();
+            _characterModal?.Hide();
+            _upgradesModal?.Hide();
+            _resetConfirmModal?.Hide();
         }
 
         private void SelectDefaultPlay()

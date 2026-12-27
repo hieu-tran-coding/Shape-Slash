@@ -1,18 +1,18 @@
 using System;
 using UnityEngine;
 using ShapeNSlash.Core;
+using ShapeNSlash.Progression;
 
 namespace ShapeNSlash.UI
 {
     /// <summary>
-    /// Persistent player settings backed by PlayerPrefs (volume, fullscreen, VSync, screen shake).
+    /// Persistent player settings: volume, fullscreen and VSync use PlayerPrefs; screen shake is stored only in the main save JSON (SaveSystem) so every menu shares one source of truth.
     /// </summary>
     public static class GameSettings
     {
         private const string KeyMasterVolume = "ShapeNSlash_MasterVolume";
         private const string KeyFullscreen   = "ShapeNSlash_Fullscreen";
         private const string KeyVSync        = "ShapeNSlash_VSync";
-        private const string KeyScreenShake  = "ShapeNSlash_ScreenShake";
 
         public const float DefaultMasterVolume = 0.85f;
         public const bool  DefaultVSync        = true;
@@ -70,11 +70,11 @@ namespace ShapeNSlash.UI
 
         public static bool ScreenShake
         {
-            get => PlayerPrefs.GetInt(KeyScreenShake, DefaultScreenShake ? 1 : 0) != 0;
+            get => SaveSystem.Data.enableScreenShake;
             set
             {
-                PlayerPrefs.SetInt(KeyScreenShake, value ? 1 : 0);
-                PlayerPrefs.Save();
+                SaveSystem.Data.enableScreenShake = value;
+                SaveSystem.Save();
                 ApplySceneSettings();
                 OnSettingsChanged?.Invoke();
             }
@@ -107,8 +107,9 @@ namespace ShapeNSlash.UI
             PlayerPrefs.SetFloat(KeyMasterVolume, DefaultMasterVolume);
             PlayerPrefs.SetInt(KeyFullscreen, 1);
             PlayerPrefs.SetInt(KeyVSync, DefaultVSync ? 1 : 0);
-            PlayerPrefs.SetInt(KeyScreenShake, DefaultScreenShake ? 1 : 0);
             PlayerPrefs.Save();
+            SaveSystem.Data.enableScreenShake = DefaultScreenShake;
+            SaveSystem.Save();
 
             ApplyAll();
             OnSettingsChanged?.Invoke();

@@ -65,9 +65,11 @@ namespace ShapeNSlash.UI
 
         private bool _suppressCallbacks;
 
-        public SettingsModalView(Transform parent, Action onClose)
+        public SettingsModalView(Transform parent, Action onClose, Action onResetSave = null)
         {
-            RectTransform overlay = CreateModalOverlay("SettingsModal", parent, new Vector2(680f, 560f), MenuTheme.Aqua, out RectTransform card);
+            // Main Menu passes onResetSave to expose a SAVE DATA row; the in-run Pause menu omits it.
+            bool hasSaveRow = onResetSave != null;
+            RectTransform overlay = CreateModalOverlay("SettingsModal", parent, new Vector2(680f, hasSaveRow ? 650f : 560f), MenuTheme.Aqua, out RectTransform card);
             Root = overlay.gameObject;
 
             // Header
@@ -108,9 +110,13 @@ namespace ShapeNSlash.UI
             _shakeRow = CreateToggleRow("ShakeRow", content, 252f, "SCREEN SHAKE", "Camera shake impulse on blade hits",
                 () => GameSettings.ScreenShake = !GameSettings.ScreenShake);
 
+            // Row 5 (Main Menu only): destructive save reset, always routed through an explicit confirmation modal
+            if (hasSaveRow)
+                CreateSaveDataRow(content, 330f, onResetSave);
+
             // Footer buttons
             ArcadeButton resetBtn = ArcadeButton.Create(card, "ResetDefaultsButton", "RESET DEFAULTS",
-                ArcadeButtonStyle.SecondaryOutlined, new Vector2(236f, 52f), VectorIconType.Restart,
+                ArcadeButtonStyle.SecondaryOutlined, new Vector2(288f, 52f), VectorIconType.Restart,
                 () =>
                 {
                     GameSettings.ResetToDefaults();
@@ -134,6 +140,39 @@ namespace ShapeNSlash.UI
             DefaultSelectable = backBtn.Button;
             RefreshFromSettings();
             Root.SetActive(false);
+        }
+
+        private static void CreateSaveDataRow(Transform parent, float topOffset, Action onResetSave)
+        {
+            RectTransform rowRt = CreateSettingRowRect("SaveDataRow", parent, topOffset, 64f);
+
+            ChamferedPanelGraphic bg = rowRt.gameObject.AddComponent<ChamferedPanelGraphic>();
+            bg.SetChamfer(4f, 10f, 4f, 10f);
+            bg.fillColor = new Color(0.055f, 0.092f, 0.190f, 0.65f);
+            bg.borderColor = MenuTheme.WithAlpha(MenuTheme.Coral, 0.55f);
+            bg.borderThickness = 1.25f;
+            bg.drawShadow = false;
+            bg.raycastTarget = false;
+
+            UnityEngine.UI.Text titleTxt = MenuTheme.CreateText("Title", rowRt, "SAVE DATA", 19, MenuTheme.TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+            titleTxt.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            titleTxt.rectTransform.anchorMax = new Vector2(0.6f, 1f);
+            titleTxt.rectTransform.offsetMin = new Vector2(18f, -2f);
+            titleTxt.rectTransform.offsetMax = new Vector2(0f, -6f);
+
+            UnityEngine.UI.Text subTxt = MenuTheme.CreateText("Subtitle", rowRt, "Erase points, unlocks and upgrades", 14, MenuTheme.TextMuted, TextAnchor.MiddleLeft, FontStyle.Normal);
+            subTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
+            subTxt.rectTransform.anchorMax = new Vector2(0.6f, 0.5f);
+            subTxt.rectTransform.offsetMin = new Vector2(18f, 6f);
+            subTxt.rectTransform.offsetMax = new Vector2(0f, 2f);
+
+            ArcadeButton resetBtn = ArcadeButton.Create(rowRt, "ResetSaveButton", "RESET SAVE",
+                ArcadeButtonStyle.Danger, new Vector2(160f, 40f), null, () => onResetSave?.Invoke());
+            RectTransform btnRt = resetBtn.GetComponent<RectTransform>();
+            btnRt.anchorMin = new Vector2(1f, 0.5f);
+            btnRt.anchorMax = new Vector2(1f, 0.5f);
+            btnRt.pivot = new Vector2(1f, 0.5f);
+            btnRt.anchoredPosition = new Vector2(-16f, 0f);
         }
 
         public void Show()

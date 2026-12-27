@@ -14,6 +14,7 @@ namespace ShapeNSlash.UI
     /// - Unobtrusive top-right pause button (never triggers slingshot drags)
     /// - Short fading bottom drag hint (non-raycast-blocking, auto-fades or dismisses after first dash)
     /// - ESC pause/resume, Settings modal, Restart, Main Menu, and guaranteed timeScale restoration
+    /// - Single pause implementation shared by Gameplay and Tutorial; never overrides Level-Up or Run-End overlays
     /// </summary>
     public class PauseMenuController : MonoBehaviour
     {
@@ -40,6 +41,7 @@ namespace ShapeNSlash.UI
         private float _hintDismissTime;
         private SlingshotController _trackedSlingshot;
         private UpgradeManager _upgradeManager;
+        private RunEndUI _runEndUi;
 
         private const float HintFadeInDuration  = 0.35f;
         private const float HintHoldDuration    = 4.50f;
@@ -147,7 +149,8 @@ namespace ShapeNSlash.UI
                 out RectTransform card);
             _pauseOverlay = overlay.gameObject;
 
-            SettingsModalView.CreateModalHeader(card, "PAUSED", "TRAINING ROOM", MenuTheme.Aqua);
+            string sceneName = SceneManager.GetActiveScene().name;
+            SettingsModalView.CreateModalHeader(card, "PAUSED", sceneName == "Tutorial" ? "TRAINING ROOM" : "RUN IN PROGRESS", MenuTheme.Aqua);
 
             RectTransform stack = MenuTheme.CreateRect("PauseButtons", card);
             stack.anchorMin = new Vector2(0f, 0f);
@@ -219,6 +222,15 @@ namespace ShapeNSlash.UI
 
             UpdateDragHint();
 
+            // Level-Up / Run-End own the simulation freeze: if one opens while paused (e.g. via Debug Menu), yield to it
+            if (_isPaused && !_isTransitioning)
+            {
+                if (IsRunEnded())
+                    YieldToOverlay(keepGamePausedFlag: true);
+                else if (IsLevelUpSelectionOpen())
+                    YieldToOverlay(keepGamePausedFlag: false);
+            }
+
             if (WasPauseTogglePressedThisFrame())
             {
                 if (_isSettingsOpen)
@@ -231,7 +243,7 @@ namespace ShapeNSlash.UI
                     MenuTheme.EmitSoundCue("ui_back");
                     ResumeGame();
                 }
-                else if (!IsLevelUpSelectionOpen())
+                else if (!IsLevelUpSelectionOpen() && !IsRunEnded())
                 {
                     MenuTheme.EmitSoundCue("ui_click");
                     PauseGame();
@@ -319,9 +331,30 @@ namespace ShapeNSlash.UI
             return _upgradeManager != null && _upgradeManager.IsSelectionOpen;
         }
 
+        private bool IsRunEnded()
+        {
+            if (_runEndUi == null)
+                _runEndUi = Object.FindAnyObjectByType<RunEndUI>();
+            return _runEndUi != null && _runEndUi.IsRunEnded;
+        }
+
+        private void YieldToOverlay(bool keepGamePausedFlag)
+        {
+            _isPaused = false;
+            _isSettingsOpen = false;
+            _settingsModal.Hide();
+            _pauseOverlay.SetActive(false);
+            if (_hudPauseButton != null)
+                _hudPauseButton.gameObject.SetActive(true);
+
+            // Time.timeScale is now owned by the Level-Up / Run-End overlay; only release the hitstop guard for Level-Up
+            if (!keepGamePausedFlag)
+                HitstopHelper.IsGamePaused = false;
+        }
+
         public void PauseGame()
         {
-            if (_isPaused || _isTransitioning || IsLevelUpSelectionOpen()) return;
+            if (_isPaused || _isTransitioning || IsLevelUpSelectionOpen() || IsRunEnded()) return;
 
             _isPaused = true;
             _isSettingsOpen = false;
