@@ -13,17 +13,35 @@ namespace ShapeNSlash.Core
     /// </summary>
     public static class GameplayBootstrap
     {
-        private static bool _subscribed;
+        private static bool _sceneLoadedSubscribed;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void RegisterSceneHook()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
         {
-            if (_subscribed) return;
-            _subscribed = true;
-            SceneManager.sceneLoaded += OnSceneLoaded;
+            _sceneLoadedSubscribed = false;
+        }
+
+        // AfterSceneLoad + explicit active-scene init works for both Play-from-Gameplay and Domain-Reload-off sessions;
+        // the sceneLoaded hook handles every later MainMenu -> Gameplay / Retry transition.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void InitializeIfNeeded()
+        {
+            if (!_sceneLoadedSubscribed)
+            {
+                SceneManager.sceneLoaded -= OnSceneLoaded;
+                SceneManager.sceneLoaded += OnSceneLoaded;
+                _sceneLoadedSubscribed = true;
+            }
+
+            InitializeSceneIfNeeded(SceneManager.GetActiveScene());
         }
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            InitializeSceneIfNeeded(scene);
+        }
+
+        private static void InitializeSceneIfNeeded(Scene scene)
         {
             if (scene.name != "Gameplay") return;
             if (Object.FindAnyObjectByType<SlingshotController>() != null) return;
@@ -102,12 +120,7 @@ namespace ShapeNSlash.Core
                 endUi.Bind(health, expManager, spawner);
             }
 
-            if (Object.FindAnyObjectByType<PauseMenuUI>() == null)
-            {
-                GameObject pauseObj = new GameObject("Pause_Canvas");
-                PauseMenuUI pauseUi = pauseObj.AddComponent<PauseMenuUI>();
-                pauseUi.Bind(upgradeManager, camFollow);
-            }
+            // Pause menu is mounted by GameMenuBootstrap (PauseMenuController) for both Gameplay and Tutorial.
         }
 
         private static GameObject CreatePlayer(CharacterDefinition character)

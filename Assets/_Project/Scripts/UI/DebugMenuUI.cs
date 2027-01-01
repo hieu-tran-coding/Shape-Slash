@@ -90,14 +90,14 @@ namespace ShapeNSlash.UI
 
             gameObject.AddComponent<GraphicRaycaster>();
 
-            // Small bottom-right toggle pill
+            // Small right-edge toggle pill (mid-height so it never overlaps the menu footer or gameplay HUD)
             _badge = new GameObject("DebugToggleBadge");
             _badge.transform.SetParent(transform, false);
             RectTransform bRect = _badge.AddComponent<RectTransform>();
-            bRect.anchorMin = new Vector2(1f, 0f);
-            bRect.anchorMax = new Vector2(1f, 0f);
-            bRect.pivot = new Vector2(1f, 0f);
-            bRect.anchoredPosition = new Vector2(-18f, 18f);
+            bRect.anchorMin = new Vector2(1f, 0.5f);
+            bRect.anchorMax = new Vector2(1f, 0.5f);
+            bRect.pivot = new Vector2(1f, 0.5f);
+            bRect.anchoredPosition = new Vector2(-18f, 0f);
             bRect.sizeDelta = new Vector2(150f, 36f);
             Image bImg = _badge.AddComponent<Image>();
             bImg.color = new Color(0.11f, 0.14f, 0.2f, 0.72f);

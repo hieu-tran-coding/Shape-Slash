@@ -106,7 +106,7 @@ Assets/
 - [x] **Onboarding Tutorial (GDD §5.2):**
   - Reusable Training Room (`Tutorial.unity`) accessible straight from the Main Menu.
 - [x] **Full Menu Flow (GDD §9.2):**
-  - Main Menu (`PLAY`, `TRAINING ROOM`, `CHARACTERS & UPGRADES`, `SETTINGS`, `QUIT`) + `Esc` Pause Menu (`RESUME`, `RESTART`, `SCREEN SHAKE`, `MAIN MENU`).
+  - Main Menu (navy/cyan arcade theme: `PLAY` → shape carousel, `TRAINING ROOM`, `UPGRADES`, `SETTINGS` incl. confirmed `RESET SAVE`, `CREDITS`, `QUIT`) + shared `Esc` Pause Menu on `Gameplay` and `Tutorial` (`RESUME`, `SETTINGS`, `RESTART`, `MAIN MENU`) and arcade-styled Victory / Game Over overlay (`RETRY`, `MAIN MENU`, points earned). Gameplay scenes keep the white grid background.
 
 ---
 

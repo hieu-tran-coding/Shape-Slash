@@ -190,8 +190,8 @@ namespace ShapeNSlash.UI
 
             HorizontalLayoutGroup hlg = heartsObj.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 10f;
-            hlg.childControlWidth = false;
-            hlg.childControlHeight = false;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = false;
 
@@ -237,14 +237,14 @@ namespace ShapeNSlash.UI
             _expLabelText.alignment = TextAlignmentOptions.MidlineLeft;
             _expLabelText.text = "LV 1   0 / 100 EXP";
 
-            // Top-right timer
+            // Top-right timer (shifted left of the top-right pause button to avoid overlap)
             GameObject timerObj = new GameObject("HUD_Timer");
             timerObj.transform.SetParent(transform, false);
             RectTransform trRect = timerObj.AddComponent<RectTransform>();
             trRect.anchorMin = new Vector2(1f, 1f);
             trRect.anchorMax = new Vector2(1f, 1f);
             trRect.pivot = new Vector2(1f, 1f);
-            trRect.anchoredPosition = new Vector2(-32f, -28f);
+            trRect.anchoredPosition = new Vector2(-150f, -19f);
             trRect.sizeDelta = new Vector2(180f, 50f);
 
             _timerText = timerObj.AddComponent<TextMeshProUGUI>();

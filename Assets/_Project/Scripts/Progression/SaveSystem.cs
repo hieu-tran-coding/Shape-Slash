@@ -13,6 +13,17 @@ namespace ShapeNSlash.Progression
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, FileName);
 
+        /// <summary>Raised after every Save()/ResetSave() so open menus can refresh live (e.g. Debug Menu edits).</summary>
+        public static event System.Action OnSaveChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            // Domain Reload disabled: drop stale cache/listeners so each Play session re-reads the save file.
+            _cached = null;
+            OnSaveChanged = null;
+        }
+
         public static SaveData Data
         {
             get
@@ -62,6 +73,8 @@ namespace ShapeNSlash.Progression
             {
                 Debug.LogWarning($"[SaveSystem] Failed to save data: {ex.Message}");
             }
+
+            OnSaveChanged?.Invoke();
         }
 
         public static void ResetSave()

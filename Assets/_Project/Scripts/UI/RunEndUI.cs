@@ -1,7 +1,9 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using ShapeNSlash.Core;
 using ShapeNSlash.Enemies;
 using ShapeNSlash.Player;
 using ShapeNSlash.Progression;
@@ -23,9 +25,21 @@ namespace ShapeNSlash.UI
         private TextMeshProUGUI _bossHpText;
 
         private GameObject _endOverlay;
+        private ChamferedPanelGraphic _endCardBg;
         private TextMeshProUGUI _endTitleText;
-        private TextMeshProUGUI _endSummaryText;
+        private TextMeshProUGUI _endSubtitleText;
+        private TextMeshProUGUI _endTimeText;
+        private TextMeshProUGUI _endLevelText;
+        private TextMeshProUGUI _endPointsText;
+        private TextMeshProUGUI _endTotalText;
+        private TextMeshProUGUI _endBestText;
+        private ArcadeButton _retryButton;
+        private ArcadeButton _menuButton;
         private bool _runEnded;
+        private bool _isTransitioning;
+
+        /// <summary>True once Victory / Game Over has been shown. Pause menu uses this to never override the end overlay.</summary>
+        public bool IsRunEnded => _runEnded;
 
         private static readonly Color TextDark = new Color(0.12f, 0.16f, 0.23f, 1f);
         private static readonly Color TextMuted = new Color(0.32f, 0.37f, 0.45f, 1f);
@@ -108,11 +122,11 @@ namespace ShapeNSlash.UI
         {
             if (_runEnded) return;
             _runEnded = true;
-            Time.timeScale = 0f;
 
-            _endOverlay.SetActive(true);
-            _endTitleText.text = victory ? "VICTORY!" : "GAME OVER";
-            _endTitleText.color = victory ? VictoryColor : DefeatColor;
+            // Freeze simulation; IsGamePaused also blocks any in-flight hitstop from restoring timeScale
+            HitstopHelper.IsGamePaused = true;
+            Time.timeScale = 0f;
+            if (_bossBarRoot != null) _bossBarRoot.SetActive(false);
 
             float elapsed = _waveSpawner != null ? _waveSpawner.ElapsedTime : 0f;
             int total = Mathf.FloorToInt(elapsed);
@@ -120,18 +134,51 @@ namespace ShapeNSlash.UI
 
             int pointsEarned = 5 + (total / 30) + (victory ? 20 : 0);
             SaveData save = SaveSystem.Data;
+            bool newBest = elapsed > save.bestTimeSeconds;
             save.upgradePoints += pointsEarned;
-            if (elapsed > save.bestTimeSeconds) save.bestTimeSeconds = elapsed;
+            if (newBest) save.bestTimeSeconds = elapsed;
             if (victory) save.bossDefeats++;
             SaveSystem.Save();
 
-            _endSummaryText.text = $"Time: {total / 60:00}:{total % 60:00}   •   Level: {level}   •   +{pointsEarned} Upgrade Pts";
+            Color accent = victory ? VictoryColor : DefeatColor;
+            _endOverlay.SetActive(true);
+            _endTitleText.text = victory ? "VICTORY!" : "GAME OVER";
+            _endTitleText.color = accent;
+            _endSubtitleText.text = victory ? "THE DECAGON HAS FALLEN" : "YOUR SHAPE WAS SHATTERED";
+            if (_endCardBg != null)
+            {
+                _endCardBg.topAccentColor = accent;
+                _endCardBg.Refresh();
+            }
+
+            _endTimeText.text = FormatTime(elapsed);
+            _endLevelText.text = level.ToString();
+            _endPointsText.text = $"+{pointsEarned}";
+            _endTotalText.text = save.upgradePoints.ToString();
+            _endBestText.text = newBest ? $"{FormatTime(save.bestTimeSeconds)}  NEW BEST!" : FormatTime(save.bestTimeSeconds);
+
+            if (EventSystem.current != null && _retryButton != null)
+                EventSystem.current.SetSelectedGameObject(_retryButton.gameObject);
         }
 
         private void RetryRun()
         {
+            LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        private void GoToMainMenu()
+        {
+            LoadScene("MainMenu");
+        }
+
+        private void LoadScene(string sceneName)
+        {
+            if (_isTransitioning) return;
+            _isTransitioning = true;
+            HitstopHelper.IsGamePaused = false;
+            HitstopHelper.Cancel();
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneManager.LoadScene(sceneName);
         }
 
         private void EnsureCanvasAndUI()
@@ -190,78 +237,107 @@ namespace ShapeNSlash.UI
             bTextRect.anchoredPosition = Vector2.zero;
             bTextRect.sizeDelta = new Vector2(0f, 26f);
 
-            // End screen overlay
-            _endOverlay = new GameObject("RunEndOverlay");
-            _endOverlay.transform.SetParent(transform, false);
-            RectTransform ovRect = _endOverlay.AddComponent<RectTransform>();
-            ovRect.anchorMin = Vector2.zero;
-            ovRect.anchorMax = Vector2.one;
-            ovRect.offsetMin = Vector2.zero;
-            ovRect.offsetMax = Vector2.zero;
-            Image ovImg = _endOverlay.AddComponent<Image>();
-            ovImg.color = new Color(0.95f, 0.96f, 0.98f, 0.92f);
-
-            _endTitleText = CreateTmp(_endOverlay.transform, "Title", "GAME OVER", 64f, FontStyles.Bold, DefeatColor, TextAlignmentOptions.Center);
-            RectTransform tRect = _endTitleText.rectTransform;
-            tRect.anchorMin = new Vector2(0.5f, 0.5f);
-            tRect.anchorMax = new Vector2(0.5f, 0.5f);
-            tRect.anchoredPosition = new Vector2(0f, 80f);
-            tRect.sizeDelta = new Vector2(700f, 90f);
-
-            _endSummaryText = CreateTmp(_endOverlay.transform, "Summary", "", 26f, FontStyles.Normal, TextMuted, TextAlignmentOptions.Center);
-            RectTransform sRect = _endSummaryText.rectTransform;
-            sRect.anchorMin = new Vector2(0.5f, 0.5f);
-            sRect.anchorMax = new Vector2(0.5f, 0.5f);
-            sRect.anchoredPosition = new Vector2(0f, 0f);
-            sRect.sizeDelta = new Vector2(800f, 44f);
-
-            GameObject retryObj = new GameObject("RetryButton");
-            retryObj.transform.SetParent(_endOverlay.transform, false);
-            RectTransform rRect = retryObj.AddComponent<RectTransform>();
-            rRect.anchorMin = new Vector2(0.5f, 0.5f);
-            rRect.anchorMax = new Vector2(0.5f, 0.5f);
-            rRect.anchoredPosition = new Vector2(-148f, -96f);
-            rRect.sizeDelta = new Vector2(260f, 64f);
-
-            Image rImg = retryObj.AddComponent<Image>();
-            rImg.color = TextDark;
-            Button btn = retryObj.AddComponent<Button>();
-            btn.targetGraphic = rImg;
-            btn.onClick.AddListener(RetryRun);
-
-            TextMeshProUGUI retryLabel = CreateTmp(retryObj.transform, "Label", "RETRY", 24f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
-            RectTransform rlRect = retryLabel.rectTransform;
-            rlRect.anchorMin = Vector2.zero;
-            rlRect.anchorMax = Vector2.one;
-            rlRect.offsetMin = Vector2.zero;
-            rlRect.offsetMax = Vector2.zero;
-
-            GameObject menuObj = new GameObject("MainMenuButton");
-            menuObj.transform.SetParent(_endOverlay.transform, false);
-            RectTransform mRect = menuObj.AddComponent<RectTransform>();
-            mRect.anchorMin = new Vector2(0.5f, 0.5f);
-            mRect.anchorMax = new Vector2(0.5f, 0.5f);
-            mRect.anchoredPosition = new Vector2(148f, -96f);
-            mRect.sizeDelta = new Vector2(260f, 64f);
-
-            Image mImg = menuObj.AddComponent<Image>();
-            mImg.color = new Color(0.84f, 0.87f, 0.91f, 1f);
-            Button mBtn = menuObj.AddComponent<Button>();
-            mBtn.targetGraphic = mImg;
-            mBtn.onClick.AddListener(() =>
-            {
-                Time.timeScale = 1f;
-                SceneManager.LoadScene("MainMenu");
-            });
-
-            TextMeshProUGUI menuLabel = CreateTmp(menuObj.transform, "Label", "MAIN MENU", 24f, FontStyles.Bold, TextDark, TextAlignmentOptions.Center);
-            RectTransform mlRect = menuLabel.rectTransform;
-            mlRect.anchorMin = Vector2.zero;
-            mlRect.anchorMax = Vector2.one;
-            mlRect.offsetMin = Vector2.zero;
-            mlRect.offsetMax = Vector2.zero;
+            BuildEndOverlay();
         }
 
+        private void BuildEndOverlay()
+        {
+            // Arcade-styled end overlay (navy chamfered card over a dim backdrop) shared with the menu/pause modals
+            RectTransform overlay = SettingsModalView.CreateModalOverlay(
+                "RunEndOverlay", transform, new Vector2(620f, 560f), MenuTheme.Aqua, out RectTransform card);
+            _endOverlay = overlay.gameObject;
+            _endCardBg = card.GetComponent<ChamferedPanelGraphic>();
+
+            _endTitleText = MenuTheme.CreateTmp("RunEndTitle", card, "GAME OVER", 56f, MenuTheme.Coral, TextAlignmentOptions.Center);
+            _endTitleText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _endTitleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _endTitleText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _endTitleText.rectTransform.anchoredPosition = new Vector2(0f, -30f);
+            _endTitleText.rectTransform.sizeDelta = new Vector2(-64f, 70f);
+
+            _endSubtitleText = MenuTheme.CreateTmp("RunEndSubtitle", card, "", 16f, MenuTheme.TextSecondary, TextAlignmentOptions.Center);
+            _endSubtitleText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _endSubtitleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _endSubtitleText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _endSubtitleText.rectTransform.anchoredPosition = new Vector2(0f, -104f);
+            _endSubtitleText.rectTransform.sizeDelta = new Vector2(-64f, 26f);
+
+            RectTransform rule = MenuTheme.CreateRect("Divider", card);
+            rule.anchorMin = new Vector2(0f, 1f);
+            rule.anchorMax = new Vector2(1f, 1f);
+            rule.pivot = new Vector2(0.5f, 1f);
+            rule.anchoredPosition = new Vector2(0f, -140f);
+            rule.sizeDelta = new Vector2(-88f, 2f);
+            Image ruleImg = rule.gameObject.AddComponent<Image>();
+            ruleImg.color = MenuTheme.WithAlpha(MenuTheme.Aqua, 0.35f);
+            ruleImg.raycastTarget = false;
+
+            _endTimeText = CreateStatRow(card, "TimeRow", "TIME SURVIVED", 160f, MenuTheme.TextPrimary);
+            _endLevelText = CreateStatRow(card, "LevelRow", "LEVEL REACHED", 206f, MenuTheme.TextPrimary);
+            _endPointsText = CreateStatRow(card, "PointsEarnedRow", "POINTS EARNED", 252f, MenuTheme.Orange);
+            _endTotalText = CreateStatRow(card, "TotalPointsRow", "TOTAL POINTS", 298f, MenuTheme.Aqua);
+            _endBestText = CreateStatRow(card, "BestTimeRow", "BEST TIME", 344f, MenuTheme.TextPrimary);
+
+            _retryButton = ArcadeButton.Create(card, "RetryButton", "RETRY",
+                ArcadeButtonStyle.PrimaryPlay, new Vector2(250f, 60f), VectorIconType.Restart, RetryRun);
+            RectTransform retryRt = _retryButton.GetComponent<RectTransform>();
+            retryRt.anchorMin = new Vector2(0f, 0f);
+            retryRt.anchorMax = new Vector2(0f, 0f);
+            retryRt.pivot = new Vector2(0f, 0f);
+            retryRt.anchoredPosition = new Vector2(44f, 36f);
+
+            _menuButton = ArcadeButton.Create(card, "MainMenuButton", "MAIN MENU",
+                ArcadeButtonStyle.SecondaryOutlined, new Vector2(250f, 60f), VectorIconType.Back, GoToMainMenu);
+            RectTransform menuRt = _menuButton.GetComponent<RectTransform>();
+            menuRt.anchorMin = new Vector2(1f, 0f);
+            menuRt.anchorMax = new Vector2(1f, 0f);
+            menuRt.pivot = new Vector2(1f, 0f);
+            menuRt.anchoredPosition = new Vector2(-44f, 36f);
+
+            UnityEngine.UI.Navigation retryNav = new UnityEngine.UI.Navigation
+            {
+                mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                selectOnLeft = _menuButton.Button,
+                selectOnRight = _menuButton.Button
+            };
+            _retryButton.Button.navigation = retryNav;
+            UnityEngine.UI.Navigation menuNav = new UnityEngine.UI.Navigation
+            {
+                mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                selectOnLeft = _retryButton.Button,
+                selectOnRight = _retryButton.Button
+            };
+            _menuButton.Button.navigation = menuNav;
+        }
+
+        private static TextMeshProUGUI CreateStatRow(RectTransform card, string name, string label, float topOffset, Color valueColor)
+        {
+            RectTransform row = MenuTheme.CreateRect(name, card);
+            row.anchorMin = new Vector2(0f, 1f);
+            row.anchorMax = new Vector2(1f, 1f);
+            row.pivot = new Vector2(0.5f, 1f);
+            row.anchoredPosition = new Vector2(0f, -topOffset);
+            row.sizeDelta = new Vector2(-88f, 40f);
+
+            TextMeshProUGUI labelTmp = MenuTheme.CreateTmp("Label", row, label, 19f, MenuTheme.TextSecondary, TextAlignmentOptions.Left);
+            labelTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
+            labelTmp.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            labelTmp.rectTransform.offsetMin = Vector2.zero;
+            labelTmp.rectTransform.offsetMax = Vector2.zero;
+
+            TextMeshProUGUI valueTmp = MenuTheme.CreateTmp("Value", row, "-", 26f, valueColor, TextAlignmentOptions.Right);
+            valueTmp.rectTransform.anchorMin = new Vector2(0.4f, 0f);
+            valueTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
+            valueTmp.rectTransform.offsetMin = Vector2.zero;
+            valueTmp.rectTransform.offsetMax = Vector2.zero;
+            return valueTmp;
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            int total = Mathf.FloorToInt(Mathf.Max(0f, seconds));
+            return $"{total / 60:00}:{total % 60:00}";
+        }
         private static TextMeshProUGUI CreateTmp(Transform parent, string name, string text, float size, FontStyles style, Color color, TextAlignmentOptions align)
         {
             GameObject obj = new GameObject(name);

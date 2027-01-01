@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -39,11 +40,23 @@ namespace ShapeNSlash.Player
         private float _dashElapsed;
         private float _dashGraceUntil;
 
+        private readonly List<RaycastResult> _uiRaycastResults = new List<RaycastResult>(8);
+        private EventSystem _cachedEventSystem;
+        private PointerEventData _pointerEventData;
+
         public SlingshotConfig RuntimeConfig => config;
 
         public void SetConfig(SlingshotConfig newConfig)
         {
             config = newConfig != null ? Instantiate(newConfig) : ScriptableObject.CreateInstance<SlingshotConfig>();
+        }
+
+        public void CancelDrag()
+        {
+            if (!_isDragging && (aimLine == null || !aimLine.enabled)) return;
+            _isDragging = false;
+            _plannedDashDistance = 0f;
+            HideAimLine();
         }
 
         private void Awake()
@@ -64,6 +77,12 @@ namespace ShapeNSlash.Player
 
         private void Update()
         {
+            if (HitstopHelper.IsGamePaused || Time.timeScale <= 0f)
+            {
+                CancelDrag();
+                return;
+            }
+
             HandlePointerInput();
         }
 
@@ -100,13 +119,6 @@ namespace ShapeNSlash.Player
 
         private void HandlePointerInput()
         {
-            if (Time.timeScale <= 0f)
-            {
-                _isDragging = false;
-                HideAimLine();
-                return;
-            }
-
             Pointer pointer = Pointer.current;
             if (pointer == null) return;
 
@@ -114,7 +126,7 @@ namespace ShapeNSlash.Player
 
             if (pointer.press.wasPressedThisFrame)
             {
-                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                if (IsPointerOverUI(screenPos))
                     return;
 
                 _isDragging = true;
@@ -219,6 +231,23 @@ namespace ShapeNSlash.Player
         {
             if (aimLine != null)
                 aimLine.enabled = false;
+        }
+
+        private bool IsPointerOverUI(Vector2 screenPos)
+        {
+            EventSystem current = EventSystem.current;
+            if (current == null) return false;
+
+            if (_cachedEventSystem != current || _pointerEventData == null)
+            {
+                _cachedEventSystem = current;
+                _pointerEventData = new PointerEventData(current);
+            }
+
+            _pointerEventData.position = screenPos;
+            _uiRaycastResults.Clear();
+            current.RaycastAll(_pointerEventData, _uiRaycastResults);
+            return _uiRaycastResults.Count > 0;
         }
     }
 }
