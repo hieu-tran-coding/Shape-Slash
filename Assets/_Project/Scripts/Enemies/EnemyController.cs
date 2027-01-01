@@ -64,11 +64,14 @@ namespace ShapeNSlash.Enemies
 
             _rb = GetComponent<Rigidbody2D>();
             _sr = GetComponent<SpriteRenderer>();
+            float polyRot = def.shapeSides == 4 ? 45f : 90f;
             _sr.sprite = def.shapeSides >= 3
-                ? GeometricSpriteFactory.GetPolygon(def.shapeSides, 512, def.shapeSides == 4 ? 45f : 90f)
-                : GeometricSpriteFactory.GetCircle(512);
-            _sr.color = def.color;
+                ? GeometricSpriteFactory.GetStyledPolygon(def.shapeSides, def.color, 512, polyRot)
+                : GeometricSpriteFactory.GetStyledCircle(def.color, 512);
+            _sr.color = Color.white;
             _sr.sortingOrder = 2;
+
+            CombatVfxSpawner.AttachDropShadow(transform, def.shapeSides, polyRot, 0.08f);
 
             EnsureHpLabel();
             UpdateHpLabel();
@@ -158,6 +161,8 @@ namespace ShapeNSlash.Enemies
         {
             _isAlive = false;
 
+            CombatVfxSpawner.SpawnDeathShards(transform.position, _def.color, _def.shapeSides, 5);
+
             if (_def.expValue > 0)
                 ExpGem.Spawn(transform.position, _def.expValue);
 
@@ -180,7 +185,7 @@ namespace ShapeNSlash.Enemies
             transform.localScale = Vector3.one * (_def.scale * 1.15f);
             yield return new WaitForSeconds(duration);
             if (_sr != null && _def != null)
-                _sr.color = _def.color;
+                _sr.color = Color.white;
             transform.localScale = Vector3.one * _def.scale;
             _flashRoutine = null;
         }

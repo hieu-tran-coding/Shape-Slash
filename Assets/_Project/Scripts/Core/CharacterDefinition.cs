@@ -32,15 +32,15 @@ namespace ShapeNSlash.Core
             return new List<CharacterDefinition>
             {
                 Create("circle_blade", "Circle • Blade", "Balanced dash & 140° slash arc.",
-                    0, new Color(0.08f, 0.58f, 0.95f, 1f), new Color(0.08f, 0.45f, 0.9f, 0.92f),
+                    0, new Color(0.118f, 0.910f, 0.961f, 1f), new Color(0.06f, 0.72f, 0.88f, 0.95f),
                     0, 3, 1.5f, 5.0f, 0.16f, 1, 3.2f, 140f, 7f),
 
                 Create("triangle_spear", "Triangle • Spear", "Long piercing dash & narrow 55° lunge (+2 DMG).",
-                    3, new Color(0.06f, 0.68f, 0.58f, 1f), new Color(0.04f, 0.52f, 0.44f, 0.95f),
+                    3, new Color(0.06f, 0.76f, 0.62f, 1f), new Color(0.04f, 0.60f, 0.48f, 0.95f),
                     10, 3, 2.0f, 6.6f, 0.15f, 2, 4.2f, 55f, 8.5f),
 
                 Create("square_hammer", "Square • Hammer", "Heavy hull (4 HP) & 360° shockwave slam (+2 DMG).",
-                    4, new Color(0.36f, 0.30f, 0.85f, 1f), new Color(0.28f, 0.22f, 0.72f, 0.92f),
+                    4, new Color(0.608f, 0.318f, 1.00f, 1f), new Color(0.45f, 0.22f, 0.85f, 0.94f),
                     15, 4, 1.2f, 3.8f, 0.18f, 2, 3.4f, 360f, 12f)
             };
         }

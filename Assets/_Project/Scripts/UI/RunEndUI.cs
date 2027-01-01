@@ -208,16 +208,37 @@ namespace ShapeNSlash.UI
             rootRect.anchoredPosition = new Vector2(0f, -26f);
             rootRect.sizeDelta = new Vector2(560f, 52f);
 
+            // Offset drop shadow behind Boss HP bar
+            GameObject barShadow = new GameObject("BarShadow");
+            barShadow.transform.SetParent(_bossBarRoot.transform, false);
+            RectTransform bsRect = barShadow.AddComponent<RectTransform>();
+            bsRect.anchorMin = new Vector2(0f, 0f);
+            bsRect.anchorMax = new Vector2(1f, 0f);
+            bsRect.pivot = new Vector2(0.5f, 0f);
+            bsRect.anchoredPosition = new Vector2(4f, -4f);
+            bsRect.sizeDelta = new Vector2(0f, 26f);
+            barShadow.AddComponent<Image>().color = new Color(0.043f, 0.075f, 0.157f, 0.24f);
+
+            // Ink-bordered Boss HP bar matching MenuTheme
+            GameObject barBorder = new GameObject("BarBorder");
+            barBorder.transform.SetParent(_bossBarRoot.transform, false);
+            RectTransform bbRect = barBorder.AddComponent<RectTransform>();
+            bbRect.anchorMin = new Vector2(0f, 0f);
+            bbRect.anchorMax = new Vector2(1f, 0f);
+            bbRect.pivot = new Vector2(0.5f, 0f);
+            bbRect.anchoredPosition = Vector2.zero;
+            bbRect.sizeDelta = new Vector2(0f, 26f);
+            barBorder.AddComponent<Image>().color = MenuTheme.NavyBg;
+
             GameObject barBg = new GameObject("BarBg");
-            barBg.transform.SetParent(_bossBarRoot.transform, false);
+            barBg.transform.SetParent(barBorder.transform, false);
             RectTransform bgRect = barBg.AddComponent<RectTransform>();
-            bgRect.anchorMin = new Vector2(0f, 0f);
-            bgRect.anchorMax = new Vector2(1f, 0f);
-            bgRect.pivot = new Vector2(0.5f, 0f);
-            bgRect.anchoredPosition = Vector2.zero;
-            bgRect.sizeDelta = new Vector2(0f, 22f);
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.one;
+            bgRect.offsetMin = new Vector2(3f, 3f);
+            bgRect.offsetMax = new Vector2(-3f, -3f);
             Image bgImg = barBg.AddComponent<Image>();
-            bgImg.color = new Color(0.84f, 0.87f, 0.9f, 1f);
+            bgImg.color = MenuTheme.PanelCardFill;
 
             GameObject fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(barBg.transform, false);
@@ -227,7 +248,7 @@ namespace ShapeNSlash.UI
             fillRect.offsetMin = Vector2.zero;
             fillRect.offsetMax = Vector2.zero;
             _bossFillImage = fillObj.AddComponent<Image>();
-            _bossFillImage.color = DefeatColor;
+            _bossFillImage.color = MenuTheme.Coral;
 
             _bossHpText = CreateTmp(_bossBarRoot.transform, "BossLabel", "BOSS", 22f, FontStyles.Bold, TextDark, TextAlignmentOptions.Center);
             RectTransform bTextRect = _bossHpText.rectTransform;

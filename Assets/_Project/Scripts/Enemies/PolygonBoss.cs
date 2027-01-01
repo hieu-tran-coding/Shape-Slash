@@ -70,9 +70,12 @@ namespace ShapeNSlash.Enemies
             transform.localScale = Vector3.one * baseScale;
             _rb = GetComponent<Rigidbody2D>();
             _sr = GetComponent<SpriteRenderer>();
-            _sr.sprite = GeometricSpriteFactory.GetPolygon(10, 512, 90f);
-            _sr.color = _phase1Color;
+            _sr.sprite = GeometricSpriteFactory.GetStyledPolygon(10, _phase1Color, 512, 90f);
+            _sr.color = Color.white;
             _sr.sortingOrder = 3;
+
+            CombatVfxSpawner.AttachDropShadow(transform, 10, 90f, 0.06f);
+            CombatVfxSpawner.AttachArcadeEyes(transform, new Vector2(0f, 0.14f), 0.48f);
 
             SetupHpLabel();
             SetupTelegraphLine();
@@ -116,7 +119,8 @@ namespace ShapeNSlash.Enemies
             if (!_isPhase2 && CurrentHp <= maxHp / 2 && CurrentHp > 0)
             {
                 _isPhase2 = true;
-                _sr.color = _phase2Color;
+                _sr.sprite = GeometricSpriteFactory.GetStyledPolygon(10, _phase2Color, 512, 90f);
+                _sr.color = Color.white;
             }
 
             if (CurrentHp <= 0)
@@ -124,6 +128,7 @@ namespace ShapeNSlash.Enemies
                 IsAlive = false;
                 if (_aiRoutine != null) StopCoroutine(_aiRoutine);
                 _telegraphLine.enabled = false;
+                CombatVfxSpawner.SpawnDeathShards(transform.position, _isPhase2 ? _phase2Color : _phase1Color, 10, 12);
                 OnBossDefeated?.Invoke();
                 Destroy(gameObject);
             }
@@ -214,14 +219,14 @@ namespace ShapeNSlash.Enemies
             _sr.color = new Color(0.95f, 0.55f, 0.25f, 1f);
             yield return new WaitForSeconds(0.07f);
             if (_sr != null && IsAlive)
-                _sr.color = _isPhase2 ? _phase2Color : _phase1Color;
+                _sr.color = Color.white;
         }
 
         private void SetupHpLabel()
         {
             GameObject labelObj = new GameObject("HP_Label");
             labelObj.transform.SetParent(transform, false);
-            labelObj.transform.localPosition = new Vector3(0f, 0f, -0.1f);
+            labelObj.transform.localPosition = new Vector3(0f, -0.17f, -0.1f);
 
             _hpLabel = labelObj.AddComponent<TextMeshPro>();
             _hpLabel.alignment = TextAlignmentOptions.Center;

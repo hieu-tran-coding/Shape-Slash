@@ -51,22 +51,22 @@ namespace ShapeNSlash.Enemies
             return new List<EnemyDefinition>
             {
                 Create("circle_1", "Swift Circle", 0, 1, 3.6f, 1, 10, 0.72f,
-                    new Color(0.95f, 0.55f, 0.15f, 1f), EnemyBehaviorType.FastSwarm),
+                    new Color(1.00f, 0.478f, 0.102f, 1f), EnemyBehaviorType.FastSwarm),     // MenuTheme.Orange
 
                 Create("circle_2", "Pair Circle", 0, 2, 2.6f, 1, 16, 0.88f,
-                    new Color(0.92f, 0.36f, 0.22f, 1f), EnemyBehaviorType.MediumPair),
+                    new Color(1.00f, 0.651f, 0.231f, 1f), EnemyBehaviorType.MediumPair),    // MenuTheme.OrangeBright
 
                 Create("triangle_3", "Ranged Triangle", 3, 3, 2.1f, 1, 24, 1.0f,
-                    new Color(0.88f, 0.22f, 0.48f, 1f), EnemyBehaviorType.RangedShooter),
+                    new Color(0.961f, 0.259f, 0.329f, 1f), EnemyBehaviorType.RangedShooter), // MenuTheme.Coral
 
                 Create("square_4", "Iron Square", 4, 4, 2.25f, 1, 30, 1.08f,
-                    new Color(0.75f, 0.18f, 0.24f, 1f), EnemyBehaviorType.Bruiser),
+                    new Color(0.737f, 0.133f, 0.212f, 1f), EnemyBehaviorType.Bruiser),       // MenuTheme.CoralDeep
 
                 Create("pentagon_5", "Blast Pentagon", 5, 5, 2.0f, 1, 40, 1.2f,
-                    new Color(0.58f, 0.22f, 0.82f, 1f), EnemyBehaviorType.Exploder),
+                    new Color(0.608f, 0.318f, 1.00f, 1f), EnemyBehaviorType.Exploder),       // MenuTheme.Purple
 
                 Create("hexagon_6", "Regen Hexagon", 6, 6, 1.55f, 1, 55, 1.32f,
-                    new Color(0.18f, 0.55f, 0.42f, 1f), EnemyBehaviorType.Regenerator)
+                    new Color(0.031f, 0.616f, 0.722f, 1f), EnemyBehaviorType.Regenerator)    // MenuTheme.AquaDeep
             };
         }
 

@@ -25,11 +25,11 @@ namespace ShapeNSlash.UI
         private TextMeshProUGUI _timerText;
         private float _elapsedSeconds;
 
-        private static readonly Color HeartFullColor = new Color(0.9f, 0.22f, 0.22f, 1f);
-        private static readonly Color HeartEmptyColor = new Color(0.84f, 0.87f, 0.9f, 1f);
-        private static readonly Color ExpFillColor = new Color(0.14f, 0.74f, 0.36f, 1f);
-        private static readonly Color ExpBgColor = new Color(0.86f, 0.89f, 0.93f, 1f);
-        private static readonly Color TextDarkColor = new Color(0.12f, 0.16f, 0.23f, 1f);
+        private static readonly Color HeartFullColor = new Color(0.961f, 0.259f, 0.329f, 1f); // MenuTheme.Coral
+        private static readonly Color HeartEmptyColor = new Color(0.84f, 0.87f, 0.91f, 1f);
+        private static readonly Color ExpFillColor = new Color(0.118f, 0.84f, 0.56f, 1f);
+        private static readonly Color ExpBgColor = new Color(0.082f, 0.137f, 0.270f, 1f);       // MenuTheme.PanelCardFill
+        private static readonly Color TextDarkColor = new Color(0.043f, 0.075f, 0.157f, 1f);    // MenuTheme.NavyBg
 
         public Canvas RootCanvas => _canvas;
 
@@ -101,12 +101,23 @@ namespace ShapeNSlash.UI
             {
                 GameObject heartObj = new GameObject($"Heart_{_heartImages.Count}");
                 heartObj.transform.SetParent(_heartsContainer, false);
-                Image img = heartObj.AddComponent<Image>();
-                img.color = HeartFullColor;
+                Image border = heartObj.AddComponent<Image>();
+                border.color = TextDarkColor;
 
                 LayoutElement layout = heartObj.AddComponent<LayoutElement>();
-                layout.preferredWidth = 30f;
-                layout.preferredHeight = 30f;
+                layout.preferredWidth = 34f;
+                layout.preferredHeight = 34f;
+
+                GameObject inner = new GameObject("Fill");
+                inner.transform.SetParent(heartObj.transform, false);
+                RectTransform ir = inner.AddComponent<RectTransform>();
+                ir.anchorMin = Vector2.zero;
+                ir.anchorMax = Vector2.one;
+                ir.offsetMin = new Vector2(3f, 3f);
+                ir.offsetMax = new Vector2(-3f, -3f);
+                Image img = inner.AddComponent<Image>();
+                img.color = HeartFullColor;
+                img.raycastTarget = false;
 
                 _heartImages.Add(img);
             }
@@ -114,7 +125,7 @@ namespace ShapeNSlash.UI
             for (int i = 0; i < _heartImages.Count; i++)
             {
                 bool active = i < max;
-                _heartImages[i].gameObject.SetActive(active);
+                _heartImages[i].transform.parent.gameObject.SetActive(active);
                 if (active)
                     _heartImages[i].color = i < current ? HeartFullColor : HeartEmptyColor;
             }
@@ -195,15 +206,34 @@ namespace ShapeNSlash.UI
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = false;
 
-            // EXP Bar background
+            // EXP Bar with crisp dark ink border + offset shadow
+            GameObject expShadowObj = new GameObject("EXP_Shadow");
+            expShadowObj.transform.SetParent(topLeft.transform, false);
+            RectTransform shRect = expShadowObj.AddComponent<RectTransform>();
+            shRect.anchorMin = new Vector2(0f, 1f);
+            shRect.anchorMax = new Vector2(0f, 1f);
+            shRect.pivot = new Vector2(0f, 1f);
+            shRect.anchoredPosition = new Vector2(4f, -48f);
+            shRect.sizeDelta = new Vector2(328f, 28f);
+            expShadowObj.AddComponent<Image>().color = new Color(0.043f, 0.075f, 0.157f, 0.22f);
+
+            GameObject expBorderObj = new GameObject("EXP_Border");
+            expBorderObj.transform.SetParent(topLeft.transform, false);
+            RectTransform brRect = expBorderObj.AddComponent<RectTransform>();
+            brRect.anchorMin = new Vector2(0f, 1f);
+            brRect.anchorMax = new Vector2(0f, 1f);
+            brRect.pivot = new Vector2(0f, 1f);
+            brRect.anchoredPosition = new Vector2(0f, -44f);
+            brRect.sizeDelta = new Vector2(328f, 28f);
+            expBorderObj.AddComponent<Image>().color = TextDarkColor;
+
             GameObject expBgObj = new GameObject("EXP_Bar");
-            expBgObj.transform.SetParent(topLeft.transform, false);
+            expBgObj.transform.SetParent(expBorderObj.transform, false);
             RectTransform expBgRect = expBgObj.AddComponent<RectTransform>();
-            expBgRect.anchorMin = new Vector2(0f, 1f);
-            expBgRect.anchorMax = new Vector2(0f, 1f);
-            expBgRect.pivot = new Vector2(0f, 1f);
-            expBgRect.anchoredPosition = new Vector2(0f, -44f);
-            expBgRect.sizeDelta = new Vector2(320f, 22f);
+            expBgRect.anchorMin = Vector2.zero;
+            expBgRect.anchorMax = Vector2.one;
+            expBgRect.offsetMin = new Vector2(3f, 3f);
+            expBgRect.offsetMax = new Vector2(-3f, -3f);
 
             Image expBgImg = expBgObj.AddComponent<Image>();
             expBgImg.color = ExpBgColor;

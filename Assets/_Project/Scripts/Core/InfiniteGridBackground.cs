@@ -12,7 +12,9 @@ namespace ShapeNSlash.Core
         [SerializeField] private float cellSize = 2f;
         [SerializeField] private Vector2 coverageSize = new Vector2(120f, 120f);
         [SerializeField] private Color backgroundColor = Color.white;
-        [SerializeField] private Color lineColor = new Color(0.86f, 0.89f, 0.93f, 1f);
+        [SerializeField] private Color lineColor = new Color(0.89f, 0.91f, 0.95f, 1f);
+        [SerializeField] private Color majorLineColor = new Color(0.79f, 0.84f, 0.91f, 1f);
+        [SerializeField] private Color dotColor = new Color(0.45f, 0.62f, 0.80f, 0.48f);
 
         private SpriteRenderer _renderer;
 
@@ -27,7 +29,7 @@ namespace ShapeNSlash.Core
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
 
-            _renderer.sprite = GeometricSpriteFactory.GetGridTile(256, 3, backgroundColor, lineColor);
+            _renderer.sprite = GeometricSpriteFactory.GetGridTileMajorMinor(128, backgroundColor, lineColor, majorLineColor, dotColor);
             _renderer.drawMode = SpriteDrawMode.Tiled;
             _renderer.size = coverageSize;
             _renderer.sortingOrder = -100;
@@ -38,8 +40,9 @@ namespace ShapeNSlash.Core
         {
             if (cameraTransform == null) return;
 
-            float snapX = Mathf.Round(cameraTransform.position.x / cellSize) * cellSize;
-            float snapY = Mathf.Round(cameraTransform.position.y / cellSize) * cellSize;
+            float step = cellSize * 4f;
+            float snapX = Mathf.Round(cameraTransform.position.x / step) * step;
+            float snapY = Mathf.Round(cameraTransform.position.y / step) * step;
             transform.position = new Vector3(snapX, snapY, 10f);
         }
     }
