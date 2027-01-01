@@ -108,10 +108,10 @@ namespace ShapeNSlash.Core
 
             if (Object.FindAnyObjectByType<EnemyDummy>() == null)
             {
-                SpawnDummy("PF_Dummy_Triangle", new Vector2(4.5f, 2.5f), 3, 3, new Color(0.95f, 0.5f, 0.12f, 1f));
-                SpawnDummy("PF_Dummy_Square", new Vector2(-4.5f, 2.5f), 4, 4, new Color(0.9f, 0.25f, 0.25f, 1f));
-                SpawnDummy("PF_Dummy_Pentagon", new Vector2(0f, 5.5f), 5, 5, new Color(0.82f, 0.22f, 0.65f, 1f));
-                SpawnDummy("PF_Dummy_Hexagon", new Vector2(0f, -4.5f), 6, 6, new Color(0.52f, 0.25f, 0.88f, 1f));
+                SpawnDummy("PF_Dummy_Triangle", new Vector2(4.5f, 2.5f), 3, 3, new Color(1.00f, 0.478f, 0.102f, 1f)); // Orange
+                SpawnDummy("PF_Dummy_Square", new Vector2(-4.5f, 2.5f), 4, 4, new Color(0.961f, 0.259f, 0.329f, 1f)); // Coral
+                SpawnDummy("PF_Dummy_Pentagon", new Vector2(0f, 5.5f), 5, 5, new Color(0.608f, 0.318f, 1.00f, 1f));  // Purple
+                SpawnDummy("PF_Dummy_Hexagon", new Vector2(0f, -4.5f), 6, 6, new Color(0.031f, 0.616f, 0.722f, 1f)); // AquaDeep
             }
         }
 
@@ -123,11 +123,15 @@ namespace ShapeNSlash.Core
             GameObject visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
+            float polyRot = character.shapeSides == 4 ? 45f : 0f;
             sr.sprite = character.shapeSides >= 3
-                ? GeometricSpriteFactory.GetPolygon(character.shapeSides, 512, character.shapeSides == 4 ? 45f : 0f)
-                : GeometricSpriteFactory.GetCircle(512);
-            sr.color = character.bodyColor;
+                ? GeometricSpriteFactory.GetStyledPolygon(character.shapeSides, character.bodyColor, 512, polyRot)
+                : GeometricSpriteFactory.GetStyledCircle(character.bodyColor, 512);
+            sr.color = Color.white;
             sr.sortingOrder = 4;
+
+            CombatVfxSpawner.AttachDropShadow(player.transform, character.shapeSides, polyRot, 0.08f);
+            CombatVfxSpawner.AttachArcadeEyes(visual.transform, new Vector2(0.06f, 0.04f), 0.52f);
 
             CircleCollider2D col = player.AddComponent<CircleCollider2D>();
             col.radius = 0.45f;

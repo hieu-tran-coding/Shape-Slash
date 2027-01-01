@@ -139,6 +139,31 @@
 
 ---
 
+## Visual Polish Pass (`feat/visual-polish`)
+**Goal:** Bring in-game shapes, VFX, and HUD up to the same arcade flat-vector quality as `MainMenu` while keeping the **white grid background** and placing **eyes on the Player and Boss only** ([Visual-Style-Guide.md](./Visual-Style-Guide.md)).
+
+### Core & VFX
+| File | What & Why |
+| --- | --- |
+| `GeometricSpriteFactory.cs` | Added `GetStyledCircle` / `GetStyledPolygon` (`#0B1328` ink contour, two-tone cel shade, glossy highlight/rim), `GetArcadeEyes`, `GetSpark4Point`, and `GetGridTileMajorMinor` (white 1:4 graph grid with subtle intersection dots). |
+| `CombatVfxSpawner.cs` | Reusable spawner for 4-point yellow/orange hit sparks, flying polygon death shards, hard offset drop shadows, and arcade eyes. |
+| `InfiniteGridBackground.cs` | Switched to `GetGridTileMajorMinor` snapping cleanly on 4-cell steps for an infinite white 1:4 graph-paper arena. |
+
+### Gameplay Entities & VFX
+- **`SlingshotController.cs`:** Added tapered kinetic `TrailRenderer` dash wake and crisp V-arrowhead tip on the aqua→orange aim line.
+- **`BladeSlashWeapon.cs`:** Upgraded slash VFX to a 3-layer tapered crescent (dark ink silhouette, character-color body, white razor leading edge) and spawns 4-point hit sparks on contact.
+- **`CharacterDefinition.cs` / `EnemyDefinition.cs`:** Aligned all character and enemy colors directly to `MenuTheme` tokens.
+- **`GameplayBootstrap.cs` / `TrainingRoomBootstrap.cs`:** Applied styled ink-outlined Player sprites, drop shadows, **Player arcade eyes**, and matching dash trail colors.
+- **`EnemyController.cs` / `EnemyDummy.cs` / `ExpGem.cs`:** Applied styled cel-shaded sprites, drop shadows, and death shards (no eyes on regular enemies so center HP numbers stay crystal clear).
+- **`PolygonBoss.cs`:** Applied styled Decagon Boss sprites (P1/P2), drop shadow, **Boss arcade eyes** (HP label shifted cleanly underneath), and 12-shard death burst.
+
+### UI Consistency
+- **`HudController.cs`:** Wrapped hearts and EXP bar in `#0B1328` ink-bordered frames with offset shadow.
+- **`LevelUpUI.cs`:** Restyled cards to match `MenuTheme` dark navy chamfered arcade aesthetic (`#101A36` fill, `#1EE8F5` Common / `#FF7A1A` Rare Trade-Off borders, hard offset drop shadow, orange `REROLL` button).
+- **`RunEndUI.cs`:** Added `#0B1328` ink border + offset shadow + `MenuTheme.Coral` fill to the top-center Boss HP bar (preserving existing chamfered end-screen modal).
+
+---
+
 ## Menu & Main Integration — `feat/menu` merged with `main` (`da63ef6`)
 **Goal:** Combine Phase 3/4 gameplay (enemies, boss, characters, save, Gameplay scene) with the `feat/menu` arcade UI without duplicate menus, pause systems or event systems.
 

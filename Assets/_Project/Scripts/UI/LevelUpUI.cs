@@ -20,12 +20,12 @@ namespace ShapeNSlash.UI
         private TextMeshProUGUI _rerollText;
         private readonly List<GameObject> _activeCards = new List<GameObject>();
 
-        private static readonly Color OverlayColor = new Color(0.95f, 0.96f, 0.98f, 0.88f);
-        private static readonly Color CommonAccent = new Color(0.12f, 0.48f, 0.88f, 1f);
-        private static readonly Color RareAccent = new Color(0.88f, 0.42f, 0.08f, 1f);
-        private static readonly Color CardBg = Color.white;
-        private static readonly Color TextDark = new Color(0.12f, 0.16f, 0.23f, 1f);
-        private static readonly Color TextMuted = new Color(0.32f, 0.37f, 0.45f, 1f);
+        private static readonly Color OverlayColor = new Color(0.020f, 0.039f, 0.094f, 0.62f);  // MenuTheme.DimBackdrop (softer)
+        private static readonly Color CommonAccent = new Color(0.118f, 0.910f, 0.961f, 1f);   // MenuTheme.Aqua
+        private static readonly Color RareAccent = new Color(1.00f, 0.478f, 0.102f, 1f);      // MenuTheme.Orange
+        private static readonly Color CardBg = new Color(0.063f, 0.106f, 0.212f, 0.98f);      // MenuTheme.PanelFill
+        private static readonly Color TextDark = new Color(0.969f, 0.984f, 1.00f, 1f);        // MenuTheme.TextPrimary
+        private static readonly Color TextMuted = new Color(0.608f, 0.690f, 0.831f, 1f);      // MenuTheme.TextSecondary
 
         public void Bind(UpgradeManager manager)
         {
@@ -126,14 +126,26 @@ namespace ShapeNSlash.UI
             btn.targetGraphic = borderImg;
             btn.onClick.AddListener(onClick);
 
-            // Inner white panel with VerticalLayoutGroup so text never overlaps
+            // Hard offset shadow beneath card
+            GameObject shadowObj = new GameObject("Shadow");
+            shadowObj.transform.SetParent(cardObj.transform, false);
+            RectTransform shRect = shadowObj.AddComponent<RectTransform>();
+            shRect.anchorMin = Vector2.zero;
+            shRect.anchorMax = Vector2.one;
+            shRect.offsetMin = new Vector2(8f, -10f);
+            shRect.offsetMax = new Vector2(8f, -10f);
+            Image shImg = shadowObj.AddComponent<Image>();
+            shImg.color = new Color(0.020f, 0.035f, 0.078f, 0.72f);
+            shImg.raycastTarget = false;
+
+            // Inner navy arcade panel with VerticalLayoutGroup so text never overlaps
             GameObject inner = new GameObject("Inner");
             inner.transform.SetParent(cardObj.transform, false);
             RectTransform innerRect = inner.AddComponent<RectTransform>();
             innerRect.anchorMin = Vector2.zero;
             innerRect.anchorMax = Vector2.one;
-            innerRect.offsetMin = new Vector2(5f, 5f);
-            innerRect.offsetMax = new Vector2(-5f, -5f);
+            innerRect.offsetMin = new Vector2(4f, 4f);
+            innerRect.offsetMax = new Vector2(-4f, -4f);
             Image innerImg = inner.AddComponent<Image>();
             innerImg.color = CardBg;
             innerImg.raycastTarget = false;
@@ -264,13 +276,13 @@ namespace ShapeNSlash.UI
             rrRect.sizeDelta = new Vector2(240f, 58f);
 
             Image rrImg = rerollObj.AddComponent<Image>();
-            rrImg.color = TextDark;
+            rrImg.color = RareAccent;
 
             _rerollButton = rerollObj.AddComponent<Button>();
             _rerollButton.targetGraphic = rrImg;
             _rerollButton.onClick.AddListener(() => upgradeManager?.RerollChoices());
 
-            _rerollText = CreateText(rerollObj.transform, "Label", "REROLL (2)", 20f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+            _rerollText = CreateText(rerollObj.transform, "Label", "REROLL (2)", 20f, FontStyles.Bold, new Color(0.031f, 0.067f, 0.133f, 1f), TextAlignmentOptions.Center);
             RectTransform rrtRect = _rerollText.rectTransform;
             rrtRect.anchorMin = Vector2.zero;
             rrtRect.anchorMax = Vector2.one;

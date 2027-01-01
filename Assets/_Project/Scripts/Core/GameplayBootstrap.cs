@@ -131,11 +131,15 @@ namespace ShapeNSlash.Core
             GameObject visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
+            float polyRot = character.shapeSides == 4 ? 45f : 0f;
             sr.sprite = character.shapeSides >= 3
-                ? GeometricSpriteFactory.GetPolygon(character.shapeSides, 512, character.shapeSides == 4 ? 45f : 0f)
-                : GeometricSpriteFactory.GetCircle(512);
-            sr.color = character.bodyColor;
+                ? GeometricSpriteFactory.GetStyledPolygon(character.shapeSides, character.bodyColor, 512, polyRot)
+                : GeometricSpriteFactory.GetStyledCircle(character.bodyColor, 512);
+            sr.color = Color.white;
             sr.sortingOrder = 4;
+
+            CombatVfxSpawner.AttachDropShadow(player.transform, character.shapeSides, polyRot, 0.08f);
+            CombatVfxSpawner.AttachArcadeEyes(visual.transform, new Vector2(0.06f, 0.04f), 0.52f);
 
             CircleCollider2D col = player.AddComponent<CircleCollider2D>();
             col.radius = 0.45f;
@@ -158,6 +162,7 @@ namespace ShapeNSlash.Core
                 slingshot.RuntimeConfig.minDashDistance = c.minDashDistance;
                 slingshot.RuntimeConfig.maxDashDistance = c.maxDashDistance;
                 slingshot.RuntimeConfig.dashDuration = c.dashDuration;
+                slingshot.SetTrailColor(c.bodyColor);
             }
             if (weapon != null && weapon.RuntimeConfig != null)
             {

@@ -109,7 +109,7 @@ namespace ShapeNSlash.Enemies
             if (_sr != null)
             {
                 _sr.enabled = true;
-                _sr.color = baseColor;
+                _sr.color = Color.white;
             }
             if (hpLabel != null) hpLabel.gameObject.SetActive(true);
 
@@ -123,11 +123,14 @@ namespace ShapeNSlash.Enemies
         private void ApplyVisuals()
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
+            float polyRot = shapeSides == 4 ? 45f : 90f;
             _sr.sprite = shapeSides >= 3
-                ? GeometricSpriteFactory.GetPolygon(shapeSides, 512, shapeSides == 4 ? 45f : 90f)
-                : GeometricSpriteFactory.GetCircle(512);
-            _sr.color = baseColor;
+                ? GeometricSpriteFactory.GetStyledPolygon(shapeSides, baseColor, 512, polyRot)
+                : GeometricSpriteFactory.GetStyledCircle(baseColor, 512);
+            _sr.color = Color.white;
             _sr.sortingOrder = 2;
+
+            CombatVfxSpawner.AttachDropShadow(transform, shapeSides, polyRot, 0.08f);
         }
 
         private void EnsureHpLabel()
@@ -161,14 +164,15 @@ namespace ShapeNSlash.Enemies
             transform.localScale = new Vector3(1.22f, 0.82f, 1f);
             yield return new WaitForSeconds(0.08f);
 
-            _sr.color = baseColor;
+            _sr.color = Color.white;
             transform.localScale = Vector3.one;
             _hitRoutine = null;
         }
 
         private IEnumerator RespawnRoutine()
         {
-            yield return new WaitForSeconds(0.1f);
+            CombatVfxSpawner.SpawnDeathShards(transform.position, baseColor, shapeSides, 5);
+            yield return new WaitForSeconds(0.08f);
             _sr.enabled = false;
             if (hpLabel != null) hpLabel.gameObject.SetActive(false);
 

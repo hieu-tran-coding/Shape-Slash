@@ -18,7 +18,10 @@ namespace ShapeNSlash.Player
 
         [Header("Slash VFX")]
         [SerializeField] private LineRenderer slashArcRenderer;
-        [SerializeField] private Color slashColor = new Color(0.08f, 0.45f, 0.9f, 0.92f);
+        [SerializeField] private Color slashColor = new Color(0.06f, 0.68f, 0.85f, 0.96f);
+
+        private LineRenderer _slashOutlineRenderer;
+        private LineRenderer _slashCoreRenderer;
 
         private SlingshotController _slingshot;
         private CameraFollow2D _cameraFollow;
@@ -101,6 +104,7 @@ namespace ShapeNSlash.Player
                     _hitTargetsThisSwing.Add(damageable);
                     Vector2 hitDir = toTarget.sqrMagnitude > 0.001f ? toTarget.normalized : direction;
                     damageable.TakeDamage(config.damage, hitDir, config.knockbackForce);
+                    CombatVfxSpawner.SpawnHitSparks(col.transform.position, hitDir, 5);
                     landedHit = true;
                 }
             }
@@ -115,23 +119,54 @@ namespace ShapeNSlash.Player
 
         private void SetupSlashArcRenderer()
         {
+            AnimationCurve taper = new AnimationCurve(
+                new Keyframe(0f, 0.02f),
+                new Keyframe(0.5f, 1f),
+                new Keyframe(1f, 0.02f));
+
+            Material defaultMat = new Material(Shader.Find("Sprites/Default"));
+
+            if (_slashOutlineRenderer == null)
+            {
+                GameObject outObj = new GameObject("SlashArcOutline");
+                outObj.transform.SetParent(transform, false);
+                _slashOutlineRenderer = outObj.AddComponent<LineRenderer>();
+                _slashOutlineRenderer.useWorldSpace = true;
+                _slashOutlineRenderer.widthCurve = taper;
+                _slashOutlineRenderer.widthMultiplier = 0.56f;
+                _slashOutlineRenderer.numCapVertices = 4;
+                _slashOutlineRenderer.sortingOrder = 14;
+                _slashOutlineRenderer.material = defaultMat;
+                _slashOutlineRenderer.enabled = false;
+            }
+
             if (slashArcRenderer == null)
             {
                 GameObject vfxObj = new GameObject("SlashArcVFX");
                 vfxObj.transform.SetParent(transform, false);
                 slashArcRenderer = vfxObj.AddComponent<LineRenderer>();
             }
-
             slashArcRenderer.useWorldSpace = true;
-            slashArcRenderer.startWidth = 0.22f;
-            slashArcRenderer.endWidth = 0.08f;
+            slashArcRenderer.widthCurve = taper;
+            slashArcRenderer.widthMultiplier = 0.40f;
             slashArcRenderer.numCapVertices = 4;
             slashArcRenderer.sortingOrder = 15;
-
-            if (slashArcRenderer.sharedMaterial == null)
-                slashArcRenderer.material = new Material(Shader.Find("Sprites/Default"));
-
+            slashArcRenderer.material = defaultMat;
             slashArcRenderer.enabled = false;
+
+            if (_slashCoreRenderer == null)
+            {
+                GameObject coreObj = new GameObject("SlashArcCore");
+                coreObj.transform.SetParent(transform, false);
+                _slashCoreRenderer = coreObj.AddComponent<LineRenderer>();
+                _slashCoreRenderer.useWorldSpace = true;
+                _slashCoreRenderer.widthCurve = taper;
+                _slashCoreRenderer.widthMultiplier = 0.14f;
+                _slashCoreRenderer.numCapVertices = 4;
+                _slashCoreRenderer.sortingOrder = 16;
+                _slashCoreRenderer.material = defaultMat;
+                _slashCoreRenderer.enabled = false;
+            }
         }
 
         private void PlaySlashVfx(Vector2 direction)
@@ -144,40 +179,61 @@ namespace ShapeNSlash.Player
 
         private IEnumerator SlashVfxRoutine(Vector2 direction)
         {
-            const int segments = 18;
+            const int segments = 24;
             slashArcRenderer.enabled = true;
             slashArcRenderer.positionCount = segments + 1;
+            _slashOutlineRenderer.enabled = true;
+            _slashOutlineRenderer.positionCount = segments + 1;
+            _slashCoreRenderer.enabled = true;
+            _slashCoreRenderer.positionCount = segments + 1;
 
             float baseAngle = Mathf.Atan2(direction.y, direction.x);
             float halfRad = config.swingAngle * 0.5f * Mathf.Deg2Rad;
-            float radius = config.swingRange * 0.85f;
+            float radius = config.swingRange * 0.86f;
 
-            Vector3[] localOffsets = new Vector3[segments + 1];
+            Vector3[] mainOffsets = new Vector3[segments + 1];
+            Vector3[] coreOffsets = new Vector3[segments + 1];
             for (int i = 0; i <= segments; i++)
             {
                 float t = i / (float)segments;
                 float a = Mathf.Lerp(baseAngle - halfRad, baseAngle + halfRad, t);
-                localOffsets[i] = new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, 0f);
+                Vector3 dirVec = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                mainOffsets[i] = dirVec * radius;
+                coreOffsets[i] = dirVec * (radius + 0.08f);
             }
 
             float elapsed = 0f;
+            Color ink = GeometricSpriteFactory.InkColor;
             while (elapsed < config.slashVfxDuration)
             {
                 Vector3 center = transform.position;
                 for (int i = 0; i <= segments; i++)
                 {
-                    slashArcRenderer.SetPosition(i, center + localOffsets[i]);
+                    _slashOutlineRenderer.SetPosition(i, center + mainOffsets[i]);
+                    slashArcRenderer.SetPosition(i, center + mainOffsets[i]);
+                    _slashCoreRenderer.SetPosition(i, center + coreOffsets[i]);
                 }
 
                 elapsed += Time.deltaTime;
                 float alpha = 1f - Mathf.Clamp01(elapsed / config.slashVfxDuration);
+
+                Color oCol = new Color(ink.r, ink.g, ink.b, alpha * 0.82f);
+                _slashOutlineRenderer.startColor = oCol;
+                _slashOutlineRenderer.endColor = oCol;
+
                 Color c = new Color(slashColor.r, slashColor.g, slashColor.b, slashColor.a * alpha);
                 slashArcRenderer.startColor = c;
                 slashArcRenderer.endColor = c;
+
+                Color coreCol = new Color(1f, 1f, 1f, alpha);
+                _slashCoreRenderer.startColor = coreCol;
+                _slashCoreRenderer.endColor = coreCol;
                 yield return null;
             }
 
+            _slashOutlineRenderer.enabled = false;
             slashArcRenderer.enabled = false;
+            _slashCoreRenderer.enabled = false;
             _vfxRoutine = null;
         }
     }

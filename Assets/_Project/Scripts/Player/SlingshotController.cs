@@ -19,8 +19,12 @@ namespace ShapeNSlash.Player
         [Header("Visuals")]
         [SerializeField] private Transform visualRoot;
         [SerializeField] private LineRenderer aimLine;
-        [SerializeField] private Color aimStartColor = new Color(0.08f, 0.55f, 0.92f, 0.85f);
-        [SerializeField] private Color aimMaxColor = new Color(0.95f, 0.45f, 0.05f, 0.95f);
+        [SerializeField] private Color aimStartColor = new Color(0.06f, 0.62f, 0.78f, 0.92f);
+        [SerializeField] private Color aimMaxColor = new Color(1f, 0.48f, 0.10f, 0.96f);
+        [SerializeField] private Color trailColor = new Color(0.12f, 0.84f, 0.95f, 0.65f);
+
+        private LineRenderer _aimArrow;
+        private TrailRenderer _dashTrail;
 
         public event Action<Vector2, float> OnDashStarted;
         public event Action OnDashCompleted;
@@ -45,6 +49,16 @@ namespace ShapeNSlash.Player
         private PointerEventData _pointerEventData;
 
         public SlingshotConfig RuntimeConfig => config;
+
+        public void SetTrailColor(Color color)
+        {
+            trailColor = new Color(color.r, color.g, color.b, 0.65f);
+            if (_dashTrail != null)
+            {
+                _dashTrail.startColor = trailColor;
+                _dashTrail.endColor = new Color(color.r, color.g, color.b, 0f);
+            }
+        }
 
         public void SetConfig(SlingshotConfig newConfig)
         {
@@ -73,6 +87,7 @@ namespace ShapeNSlash.Player
                 visualRoot = transform;
 
             SetupAimLine();
+            SetupDashTrail();
         }
 
         private void Update()
@@ -113,6 +128,7 @@ namespace ShapeNSlash.Player
                 _dashGraceUntil = Time.time + config.postDashGraceSeconds;
                 _rb.linearVelocity = Vector2.zero;
                 visualRoot.localScale = Vector3.one;
+                if (_dashTrail != null) _dashTrail.emitting = false;
                 OnDashCompleted?.Invoke();
             }
         }
@@ -186,6 +202,7 @@ namespace ShapeNSlash.Player
 
             float angle = Mathf.Atan2(LastDashDirection.y, LastDashDirection.x) * Mathf.Rad2Deg;
             visualRoot.rotation = Quaternion.Euler(0f, 0f, angle);
+            if (_dashTrail != null) _dashTrail.emitting = true;
 
             OnDashStarted?.Invoke(LastDashDirection, distance);
         }
@@ -201,15 +218,48 @@ namespace ShapeNSlash.Player
 
             aimLine.useWorldSpace = true;
             aimLine.positionCount = 2;
-            aimLine.startWidth = 0.14f;
-            aimLine.endWidth = 0.04f;
+            aimLine.startWidth = 0.16f;
+            aimLine.endWidth = 0.06f;
             aimLine.numCapVertices = 4;
             aimLine.sortingOrder = 10;
 
             if (aimLine.sharedMaterial == null)
                 aimLine.material = new Material(Shader.Find("Sprites/Default"));
 
+            if (_aimArrow == null)
+            {
+                GameObject arrowObj = new GameObject("AimArrowhead");
+                arrowObj.transform.SetParent(transform, false);
+                _aimArrow = arrowObj.AddComponent<LineRenderer>();
+                _aimArrow.useWorldSpace = true;
+                _aimArrow.positionCount = 3;
+                _aimArrow.startWidth = 0.11f;
+                _aimArrow.endWidth = 0.11f;
+                _aimArrow.numCapVertices = 3;
+                _aimArrow.numCornerVertices = 3;
+                _aimArrow.sortingOrder = 11;
+                _aimArrow.material = new Material(Shader.Find("Sprites/Default"));
+            }
+
             HideAimLine();
+        }
+
+        private void SetupDashTrail()
+        {
+            if (_dashTrail != null) return;
+            GameObject trailObj = new GameObject("DashWakeTrail");
+            trailObj.transform.SetParent(transform, false);
+            _dashTrail = trailObj.AddComponent<TrailRenderer>();
+            _dashTrail.time = 0.22f;
+            _dashTrail.minVertexDistance = 0.08f;
+            _dashTrail.startWidth = 0.72f;
+            _dashTrail.endWidth = 0.05f;
+            _dashTrail.numCapVertices = 4;
+            _dashTrail.sortingOrder = 1;
+            _dashTrail.emitting = false;
+            _dashTrail.material = new Material(Shader.Find("Sprites/Default"));
+            _dashTrail.startColor = trailColor;
+            _dashTrail.endColor = new Color(trailColor.r, trailColor.g, trailColor.b, 0f);
         }
 
         private void DrawAimLine(Vector2 direction, float distance, float pullRatio)
@@ -223,14 +273,29 @@ namespace ShapeNSlash.Player
             aimLine.SetPosition(1, end);
 
             Color c = Color.Lerp(aimStartColor, aimMaxColor, pullRatio);
-            aimLine.startColor = c;
-            aimLine.endColor = new Color(c.r, c.g, c.b, 0.25f);
+            aimLine.startColor = new Color(c.r, c.g, c.b, 0.35f);
+            aimLine.endColor = c;
+
+            if (_aimArrow != null)
+            {
+                _aimArrow.enabled = true;
+                Vector2 perp = new Vector2(-direction.y, direction.x);
+                Vector3 leftWing = end - (Vector3)(direction * 0.42f) + (Vector3)(perp * 0.28f);
+                Vector3 rightWing = end - (Vector3)(direction * 0.42f) - (Vector3)(perp * 0.28f);
+                _aimArrow.SetPosition(0, leftWing);
+                _aimArrow.SetPosition(1, end);
+                _aimArrow.SetPosition(2, rightWing);
+                _aimArrow.startColor = c;
+                _aimArrow.endColor = c;
+            }
         }
 
         private void HideAimLine()
         {
             if (aimLine != null)
                 aimLine.enabled = false;
+            if (_aimArrow != null)
+                _aimArrow.enabled = false;
         }
 
         private bool IsPointerOverUI(Vector2 screenPos)
